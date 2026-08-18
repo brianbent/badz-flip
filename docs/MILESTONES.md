@@ -86,7 +86,22 @@ shows — no new concepts. `settlements` will be precomputed client-side via the
 ---
 
 ## Milestone 3 — `list-games` / `get-game`
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What changed**
+- `netlify/functions/list-games.mjs` — `GET`, uses Blobs `store.list()` to get all keys in the
+  `games` store, fetches each record and returns lightweight summaries (id, savedAt,
+  displayName, course, totalHoles, player totals — no `holeHistory`), sorted newest-first
+- `netlify/functions/get-game.mjs` — `GET ?id=...`, returns the full record for one game
+  (including `holeHistory` and `settlements`) for a detail view; `400` if `id` is missing,
+  `404` if it doesn't exist
+
+**Tested**
+- Saved 3 games total (varying courses/hole counts/player counts) → `list-games` returned all
+  3, newest first, summaries only (no `holeHistory` in the payload)
+- `get-game?id=<valid>` → full record including `holeHistory`/`settlements`, matches what
+  was saved
+- `get-game` with no `id` → `400`; `get-game?id=does-not-exist` → `404`
 
 ---
 
