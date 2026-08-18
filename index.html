@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Apply any saved theme choice before first paint, so there's no flash of the wrong
+         theme while styles.css loads. If nothing's saved yet, styles.css's own
+         prefers-color-scheme media query handles it instead. -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('flip_theme');
+                if (t === 'light' || t === 'dark') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,302 +40,9 @@
     <meta name="twitter:image" content="https://badz-flip-dev.netlify.app/og-image.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
-        
-        :root {
-            --golf-green: #166534;
-            --golf-dark: #14532d;
-            --coin-red: #dc2626;
-            --coin-blue: #2563eb;
-        }
-        
-        body {
-            padding-bottom: 5rem;
-            font-family: 'Inter', system_ui, sans-serif;
-        }
-        
-        .font-display {
-            font-family: 'Space Grotesk', 'Inter', sans-serif;
-            font-weight: 600;
-        }
-
-        .golf-header {
-            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
-        }
-
-        .player-card {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .flip-btn {
-            transition: all 0.1s ease;
-        }
-
-        .flip-btn.active-red {
-            background-color: #dc2626;
-            color: white;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
-        }
-
-        .flip-btn.active-blue {
-            background-color: #2563eb;
-            color: white;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
-        }
-
-        /* Team color toggle — polished */
-        .team-toggle-card {
-            background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
-            border: 1px solid #27272a;
-            border-radius: 1.25rem;
-            padding: 0.85rem 1rem 1rem;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .team-toggle-card.is-blue {
-            border-color: rgba(37, 99, 235, 0.55);
-            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15), 0 8px 28px rgba(37, 99, 235, 0.12);
-        }
-        .team-toggle-card.is-red {
-            border-color: rgba(220, 38, 38, 0.55);
-            box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15), 0 8px 28px rgba(220, 38, 38, 0.12);
-        }
-        .team-toggle-name {
-            font-size: 0.95rem;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            color: #fafafa;
-            margin-bottom: 0.65rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-        }
-        .team-toggle-badge {
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        .team-toggle-badge.blue {
-            background: rgba(37, 99, 235, 0.2);
-            color: #93c5fd;
-            border: 1px solid rgba(59, 130, 246, 0.35);
-        }
-        .team-toggle-badge.red {
-            background: rgba(220, 38, 38, 0.2);
-            color: #fca5a5;
-            border: 1px solid rgba(248, 113, 113, 0.35);
-        }
-        .team-toggle-badge.none {
-            background: rgba(63, 63, 70, 0.5);
-            color: #a1a1aa;
-            border: 1px solid #3f3f46;
-        }
-        .team-swipe-track {
-            position: relative;
-            height: 56px;
-            border-radius: 9999px;
-            background: #09090b;
-            border: 1px solid #27272a;
-            overflow: hidden;
-            touch-action: pan-y;
-            user-select: none;
-            -webkit-user-select: none;
-            cursor: grab;
-        }
-        .team-swipe-track:active { cursor: grabbing; }
-        .team-swipe-track.is-blue {
-            background: linear-gradient(90deg, #1d4ed8 0%, #1e3a8a 42%, #09090b 100%);
-            border-color: rgba(59, 130, 246, 0.5);
-        }
-        .team-swipe-track.is-red {
-            background: linear-gradient(90deg, #09090b 0%, #7f1d1d 58%, #b91c1c 100%);
-            border-color: rgba(248, 113, 113, 0.5);
-        }
-        .team-swipe-track.is-none {
-            background: radial-gradient(120% 100% at 50% 50%, #18181b 0%, #09090b 100%);
-        }
-        .team-swipe-label {
-            position: absolute;
-            top: 0; bottom: 0;
-            display: flex;
-            align-items: center;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            pointer-events: none;
-            opacity: 0.35;
-            transition: opacity 0.2s ease;
-        }
-        .team-swipe-label.left { left: 1rem; color: #bfdbfe; }
-        .team-swipe-label.right { right: 1rem; color: #fecaca; }
-        .team-swipe-track.is-blue .team-swipe-label.left { opacity: 1; }
-        .team-swipe-track.is-red .team-swipe-label.right { opacity: 1; }
-        .team-swipe-knob {
-            position: absolute;
-            top: 5px;
-            width: 46px;
-            height: 46px;
-            border-radius: 9999px;
-            background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
-            box-shadow:
-                0 2px 4px rgba(0,0,0,0.25),
-                0 8px 16px rgba(0,0,0,0.35),
-                inset 0 1px 0 rgba(255,255,255,0.9);
-            transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2;
-        }
-        .team-swipe-track.is-blue .team-swipe-knob {
-            background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 100%);
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45), 0 0 0 3px rgba(37, 99, 235, 0.2);
-        }
-        .team-swipe-track.is-red .team-swipe-knob {
-            background: linear-gradient(180deg, #fee2e2 0%, #f87171 100%);
-            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45), 0 0 0 3px rgba(220, 38, 38, 0.2);
-        }
-        .team-swipe-knob-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 9999px;
-            background: #27272a;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
-        }
-        .team-swipe-track.is-blue .team-swipe-knob-dot { background: #1e3a8a; }
-        .team-swipe-track.is-red .team-swipe-knob-dot { background: #7f1d1d; }
-        .team-swipe-hint {
-            margin-top: 0.55rem;
-            text-align: center;
-            font-size: 0.65rem;
-            color: #71717a;
-            letter-spacing: 0.06em;
-        }
-
-
-        .team-panel {
-            transition: all 0.3s ease;
-        }
-
-        .money-positive {
-            color: #16a34a;
-            font-weight: 700;
-        }
-
-        .money-negative {
-            color: #dc2626;
-            font-weight: 700;
-        }
-
-        .hole-card {
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        }
-
-        .golf-btn {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        
-        .golf-btn:active {
-            transform: scale(0.985);
-        }
-
-        .section-header {
-            font-size: 0.875rem;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            font-variant-numeric: tabular-nums;
-        }
-
-        .bad-dadz {
-            background: linear-gradient(90deg, #166534, #4ade80);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .coin {
-            width: 42px;
-            height: 42px;
-            border-radius: 9999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1.1rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), inset 0 2px 4px 0 rgb(255 255 255 / 0.3);
-        }
-
-        .tagline {
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            color: #a3a3a3;
-        }
-
-        .logo-glow {
-            box-shadow: 0 0 40px rgba(22, 101, 52, 0.35);
-        }
-
-        .header-bar {
-            background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
-            border-bottom: 1px solid #1f1f1f;
-        }
-
-        .card-glow {
-            box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 20px 40px -20px rgba(0,0,0,0.6);
-        }
-
-        .flip-btn {
-            min-height: 72px;
-        }
-
-
-        .red-coin {
-            background: linear-gradient(145deg, #dc2626, #991b1b);
-            color: white;
-        }
-
-        .blue-coin {
-            background: linear-gradient(145deg, #2563eb, #1e40af);
-            color: white;
-        }
-
-        .app-container {
-            max-width: 1080px;
-            margin: 0 auto;
-        }
-
-        .mini-stat {
-            font-size: 0.75rem;
-            padding: 1px 6px;
-            border-radius: 4px;
-        }
-    
-        body.viewer-mode button:not(.viewer-safe),
-        body.viewer-mode input,
-        body.viewer-mode select {
-            pointer-events: none !important;
-            opacity: 0.55;
-        }
-        body.viewer-mode .viewer-safe {
-            pointer-events: auto !important;
-            opacity: 1 !important;
-        }
-
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-zinc-950 text-zinc-200">
+<body class="bg-[var(--bg)] text-[var(--ink)]">
     <div id="app" class="min-h-screen app-container"></div>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -483,6 +203,24 @@
             renderApp();
         }
 
+        // ---- Theme (light/dark) ----
+        // Only login, setup, and the live-game screens (flip/wolf sections, edit bar) use
+        // the CSS custom properties this toggles between (see styles.css) as of 2026-08-18.
+        // Other screens are still hardcoded dark and won't visibly change yet -- tracked as
+        // follow-up in docs/MILESTONES.md, not a bug.
+        function getTheme() {
+            const saved = document.documentElement.getAttribute('data-theme');
+            if (saved === 'light' || saved === 'dark') return saved;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function toggleTheme() {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('flip_theme', next);
+            renderApp(); // re-render so the toggle button's own icon/label updates too
+        }
+
         function logoutAuth() {
             if (confirm('End this round and return to setup?')) {
                 state.setupComplete = false;
@@ -504,37 +242,42 @@
 
         function renderLogin() {
             return `
-            <div class="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
+            <div class="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
                 <div class="w-full max-w-sm">
-                    <div class="text-center mb-8">
-                        <div class="font-display text-5xl tracking-tighter text-white">BadDadz</div>
-                        <div class="text-red-500 text-lg font-semibold tracking-widest mt-1">G.C. • FLIP</div>
-                        <div class="tagline mt-3 text-zinc-400">Weekends are for Flip</div>
+                    <div class="flex justify-end mb-2">
+                        <button onclick="toggleTheme()" class="theme-toggle-btn" title="${getTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}" aria-label="Toggle light/dark mode">
+                            <i class="fa-solid ${getTheme() === 'dark' ? 'fa-sun' : 'fa-moon'}"></i>
+                        </button>
                     </div>
-                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-4">
-                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold">Scorekeeper login</div>
+                    <div class="text-center mb-8">
+                        <div class="font-display text-5xl tracking-tighter text-[var(--ink)]">BadDadz</div>
+                        <div class="text-[var(--accent-red)] text-lg font-semibold tracking-widest mt-1">G.C. • FLIP</div>
+                        <div class="tagline mt-3 text-[var(--ink-dim)]">Weekends are for Flip</div>
+                    </div>
+                    <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 space-y-4">
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-red)] font-semibold">Scorekeeper login</div>
                         <div>
-                            <label class="text-xs text-zinc-400">USER ID</label>
+                            <label class="text-xs text-[var(--ink-dim)]">USER ID</label>
                             <input id="login-user" type="text" autocomplete="username"
-                                class="w-full mt-1 bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 text-lg outline-none focus:border-red-500"
+                                class="w-full mt-1 bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl px-4 py-3 text-lg outline-none focus:border-red-500"
                                 placeholder="BADZ">
                         </div>
                         <div>
-                            <label class="text-xs text-zinc-400">PASSWORD</label>
+                            <label class="text-xs text-[var(--ink-dim)]">PASSWORD</label>
                             <input id="login-pass" type="password" autocomplete="current-password"
-                                class="w-full mt-1 bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 text-lg outline-none focus:border-red-500"
+                                class="w-full mt-1 bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl px-4 py-3 text-lg outline-none focus:border-red-500"
                                 placeholder="FLIP">
                         </div>
                         <button onclick="tryLogin(document.getElementById('login-user').value, document.getElementById('login-pass').value)"
                             class="w-full bg-red-700 hover:bg-red-600 text-white font-semibold py-3.5 rounded-2xl text-lg">
                             START ROUND
                         </button>
-                        <p class="text-[10px] text-zinc-500 text-center leading-relaxed">
+                        <p class="text-[10px] text-[var(--ink-faint)] text-center leading-relaxed">
                             Scorekeeper: BADZ / FLIP · Admin: BADZADMIN / FLIPADMIN<br>
                             (not case sensitive) · One scorekeeper phone per group
                         </p>
                         <button onclick="enterViewer()"
-                            class="w-full py-2 text-sm text-zinc-400 hover:text-zinc-200">
+                            class="w-full py-2 text-sm text-[var(--ink-dim)] hover:text-[var(--ink)]">
                             Just watching? View only (read-only)
                         </button>
                     </div>
@@ -1019,11 +762,11 @@
             <div class="fixed bottom-0 left-0 right-0 z-[60] pointer-events-none">
                 <div class="max-w-lg mx-auto px-4 pb-4 pt-2 flex gap-2 pointer-events-auto">
                     <button type="button" onclick="openEditMenu()"
-                        class="flex-1 py-3 rounded-2xl bg-zinc-900/95 border border-zinc-600 text-amber-300 text-sm font-semibold shadow-lg backdrop-blur">
+                        class="flex-1 py-3 rounded-2xl bg-[var(--surface)]/95 border border-[var(--border-strong)] text-[var(--accent-amber)] text-sm font-semibold shadow-lg backdrop-blur">
                         Edit hole
                     </button>
                     <button type="button" onclick="toggleScorecard()"
-                        class="flex-1 py-3 rounded-2xl bg-zinc-900/95 border border-zinc-600 text-emerald-400 text-sm font-semibold shadow-lg backdrop-blur">
+                        class="flex-1 py-3 rounded-2xl bg-[var(--surface)]/95 border border-[var(--border-strong)] text-[var(--accent-emerald)] text-sm font-semibold shadow-lg backdrop-blur">
                         ${state.showScorecard ? 'Back to game' : 'Scorecard'}
                     </button>
                 </div>
@@ -1319,26 +1062,32 @@
                 currentPlayers = state.players;
             }
             
+            const isDark = getTheme() === 'dark';
             return `
-                <div class="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
+                <div class="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
                     <div class="w-full max-w-md">
                         <!-- Header -->
                         <div class="text-center mb-8">
+                            <div class="flex justify-end mb-2">
+                                <button onclick="toggleTheme()" class="theme-toggle-btn" title="${isDark ? 'Switch to light mode' : 'Switch to dark mode'}" aria-label="Toggle light/dark mode">
+                                    <i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}"></i>
+                                </button>
+                            </div>
                             <div class="mb-6">
-                                <div class="font-display text-5xl tracking-tighter text-white leading-none">BadDadz</div>
-                                <div class="text-red-500 text-lg font-semibold tracking-widest mt-1">G.C. • FLIP</div>
-                                <div class="tagline mt-3 text-zinc-400">Weekends are for Flip</div>
-                                <div class="text-zinc-500 text-xs mt-1">18 holes • Coin flip teams</div>
-                                <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-zinc-500">
-                                    <span class="px-2 py-0.5 rounded-full border border-zinc-700 uppercase tracking-wide">${isAdmin() ? 'Admin' : (isEditor() ? 'Scorekeeper' : 'Viewer')}</span>
-                                    <button onclick="signOut()" class="underline hover:text-zinc-300">Sign out</button>
+                                <div class="font-display text-5xl tracking-tighter text-[var(--ink)] leading-none">BadDadz</div>
+                                <div class="text-[var(--accent-red)] text-lg font-semibold tracking-widest mt-1">G.C. • FLIP</div>
+                                <div class="tagline mt-3">Weekends are for Flip</div>
+                                <div class="text-[var(--ink-faint)] text-xs mt-1">18 holes • Coin flip teams</div>
+                                <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-[var(--ink-faint)]">
+                                    <span class="px-2 py-0.5 rounded-full border border-[var(--border-strong)] uppercase tracking-wide">${isAdmin() ? 'Admin' : (isEditor() ? 'Scorekeeper' : 'Viewer')}</span>
+                                    <button onclick="signOut()" class="underline hover:text-[var(--ink)]">Sign out</button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-xl">
+                        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8 shadow-xl">
                             <div class="mb-6">
-                                <div class="section-header text-red-400 mb-3 flex items-center gap-2">
+                                <div class="section-header text-[var(--accent-red)] mb-3 flex items-center gap-2">
                                     <i class="fa-solid fa-users"></i> 
                                     <span>THE CREW (4-5 players)</span>
                                 </div>
@@ -1349,9 +1098,9 @@
                                             <div class="flex-1">
                                                 <input type="text" value="${p.name}" data-idx="${idx}" 
                                                        placeholder="Enter player name"
-                                                       class="player-name-input w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-2xl px-4 py-3 text-lg font-medium outline-none">
+                                                       class="player-name-input w-full bg-[var(--bg)] border border-[var(--border-strong)] focus:border-emerald-500 rounded-2xl px-4 py-3 text-lg font-medium outline-none">
                                             </div>
-                                            <button data-idx="${idx}" class="remove-player-btn text-red-400 hover:text-red-500 p-2">
+                                            <button data-idx="${idx}" class="remove-player-btn text-[var(--accent-red)] hover:text-[var(--accent-red)] p-2">
                                                 <i class="fa-solid fa-times text-xl"></i>
                                             </button>
                                         </div>
@@ -1361,12 +1110,12 @@
                                 ${currentPlayers.length < 5 ? `
                                 <button id="add-player-btn" type="button"
                                         onclick="return window.handleAddPlayer(event);"
-                                        class="mt-4 w-full flex items-center justify-center gap-2 text-red-400 hover:text-red-300 text-base font-semibold py-4 border-2 border-dashed border-red-700 hover:border-red-500 bg-red-950/20 rounded-2xl transition-colors active:scale-95">
+                                        class="mt-4 w-full flex items-center justify-center gap-2 text-[var(--accent-red)] hover:text-[var(--accent-red)] text-base font-semibold py-4 border-2 border-dashed border-red-700 hover:border-red-500 bg-red-950/20 rounded-2xl transition-colors active:scale-95">
                                     <span style="font-size:20px;">+</span>
                                     <span>Add Player (${currentPlayers.length}/5)</span>
                                 </button>
                                 ` : `
-                                <div class="mt-4 text-center text-sm text-zinc-400 py-3 border border-zinc-700 rounded-2xl">
+                                <div class="mt-4 text-center text-sm text-[var(--ink-dim)] py-3 border border-[var(--border-strong)] rounded-2xl">
                                     5 players locked in — adjust the bet below, then start
                                 </div>
                                 `}
@@ -1374,7 +1123,7 @@
 
 
                             <div class="mb-8">
-                                <div class="section-header text-red-400 mb-3 flex items-center gap-2">
+                                <div class="section-header text-[var(--accent-red)] mb-3 flex items-center gap-2">
                                     <i class="fa-solid fa-flag"></i>
                                     <span>COURSE</span>
                                 </div>
@@ -1382,28 +1131,28 @@
                                     ${['dye','fazio','away'].map(c => `
                                         <button type="button" data-course="${c}"
                                             class="course-btn py-3 rounded-xl font-semibold text-sm border-2 transition-colors
-                                            ${(state.course||'dye')===c ? 'bg-red-700 border-red-500 text-white' : 'bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600'}">
+                                            ${(state.course||'dye')===c ? 'bg-red-700 border-red-500 text-white' : 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600'}">
                                             ${c === 'dye' ? 'DYE' : c === 'fazio' ? 'FAZIO' : 'AWAY'}
                                         </button>
                                     `).join('')}
                                 </div>
-                                <p class="text-[11px] text-zinc-400 mt-2">
+                                <p class="text-[11px] text-[var(--ink-dim)] mt-2">
                                     Dye = Stonebriar Country Club Course · Fazio = Stonebriar Fazio · Away = other course
                                 </p>
                             </div>
 
                             <div class="mb-8">
-                                <div class="section-header text-red-400 mb-3 flex items-center gap-2">
+                                <div class="section-header text-[var(--accent-red)] mb-3 flex items-center gap-2">
                                     <i class="fa-solid fa-hashtag"></i>
                                     <span>HOLES THIS ROUND</span>
                                 </div>
                                 <div class="flex items-center gap-3 mb-3">
                                     <input id="total-holes-input" type="number" min="3" max="18" step="1" inputmode="numeric"
                                            value="${state.totalHoles || 18}"
-                                           class="w-24 bg-zinc-950 border border-zinc-700 focus:border-red-500 rounded-2xl px-4 py-3 text-center font-mono text-xl outline-none">
-                                    <div class="text-sm text-zinc-400 leading-snug">
+                                           class="w-24 bg-[var(--bg)] border border-[var(--border-strong)] focus:border-red-500 rounded-2xl px-4 py-3 text-center font-mono text-xl outline-none">
+                                    <div class="text-sm text-[var(--ink-dim)] leading-snug">
                                         Total holes for this group.<br>
-                                        Last <span class="text-amber-400 font-semibold">3</span> are always <span class="text-amber-400 font-semibold">Wolf</span>
+                                        Last <span class="text-[var(--accent-amber)] font-semibold">3</span> are always <span class="text-[var(--accent-amber)] font-semibold">Wolf</span>
                                         (holes <span id="wolf-hole-range">${(state.totalHoles||18)-2}–${state.totalHoles||18}</span>).
                                     </div>
                                 </div>
@@ -1411,7 +1160,7 @@
                                     ${[9,12,15,18].map(n => `
                                         <button type="button" data-holes="${n}"
                                             class="holes-preset px-4 py-2 rounded-xl text-xs font-semibold border transition-colors
-                                            ${(state.totalHoles||18)===n ? 'bg-red-700 border-red-500 text-white' : 'bg-zinc-950 border-zinc-700 text-zinc-300'}">
+                                            ${(state.totalHoles||18)===n ? 'bg-red-700 border-red-500 text-white' : 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)]'}">
                                             ${n} holes
                                         </button>
                                     `).join('')}
@@ -1419,7 +1168,7 @@
                             </div>
 
                             <div class="mb-8">
-                                <div class="section-header text-red-400 mb-3 flex items-center gap-2">
+                                <div class="section-header text-[var(--accent-red)] mb-3 flex items-center gap-2">
                                     <i class="fa-solid fa-dollar-sign"></i> 
                                     <span>BASE BET PER PLAYER / HOLE</span>
                                 </div>
@@ -1435,28 +1184,28 @@
                                             ].map(opt => `
                                                 <button type="button" data-bet-small="${opt.s}" data-bet-large="${opt.l}"
                                                     class="bet-choice-btn py-3 px-4 rounded-xl font-semibold text-sm border-2 transition-colors text-left
-                                                    ${(state.baseBetSmall||2)===opt.s ? 'bg-red-700 border-red-500 text-white' : 'bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600'}">
+                                                    ${(state.baseBetSmall||2)===opt.s ? 'bg-red-700 border-red-500 text-white' : 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600'}">
                                                     <span class="text-base">${opt.label}</span>
                                                     <span class="block text-[10px] opacity-80 mt-0.5">2-team pays $${opt.l} · 3-team pays $${opt.s} · Solo pays $${opt.s*4}</span>
                                                 </button>
                                             `).join('')}
                                         </div>
-                                        <p class="text-[11px] text-zinc-400">5 players: side totals stay equal (e.g. 2×$3 = 3×$2 = $6)</p>
+                                        <p class="text-[11px] text-[var(--ink-dim)]">5 players: side totals stay equal (e.g. 2×$3 = 3×$2 = $6)</p>
                                     ` : `
                                         <div class="flex items-center gap-4">
                                             <div class="flex-1 relative">
-                                                <span class="absolute left-4 top-3.5 text-xl text-zinc-500">$</span>
+                                                <span class="absolute left-4 top-3.5 text-xl text-[var(--ink-faint)]">$</span>
                                                 <input type="number" id="base-bet-input" value="${state.baseBet || 5}" min="2" max="20" step="1"
-                                                       class="w-full bg-zinc-950 border border-zinc-700 focus:border-red-500 rounded-2xl pl-9 pr-4 py-3 text-3xl font-semibold outline-none">
+                                                       class="w-full bg-[var(--bg)] border border-[var(--border-strong)] focus:border-red-500 rounded-2xl pl-9 pr-4 py-3 text-3xl font-semibold outline-none">
                                             </div>
-                                            <div class="text-xs text-zinc-400 max-w-[130px]">
+                                            <div class="text-xs text-[var(--ink-dim)] max-w-[130px]">
                                                 4 players: $2–$20<br>
                                                 Wolf holes use custom wager
                                             </div>
                                         </div>
                                     `}
                                 </div>
-                                <p class="text-[11px] text-zinc-500 mt-3">Total money each side risks is equal. Losers each pay the unit bet; winners split the pot equally.</p>
+                                <p class="text-[11px] text-[var(--ink-faint)] mt-3">Total money each side risks is equal. Losers each pay the unit bet; winners split the pot equally.</p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
@@ -1468,22 +1217,22 @@
                                 
                                 ${localStorage.getItem('flip_baddadz_state') ? `
                                 <button id="continue-btn"
-                                        class="golf-btn bg-zinc-800 hover:bg-zinc-700 text-white font-medium py-3.5 rounded-2xl flex items-center justify-center gap-2 border border-zinc-700">
+                                        class="golf-btn bg-[var(--surface-2)] hover:bg-[var(--surface-2)] text-[var(--ink)] font-medium py-3.5 rounded-2xl flex items-center justify-center gap-2 border border-[var(--border-strong)]">
                                     <i class="fa-solid fa-history"></i>
                                     <span>Continue Saved Round</span>
                                 </button>` : ''}
                             </div>
                             
-                            <p class="text-center text-[10px] text-zinc-500 mt-6">15 flip holes + 3 wolf holes • Venmo settle at the end</p>
-                            <button type="button" onclick="toggleScorecard()" class="mt-4 w-full py-2 text-xs text-emerald-400 border border-zinc-700 rounded-xl">View live scorecard</button>
-                            <button type="button" onclick="openSavedGames()" class="mt-2 w-full py-2 text-xs text-zinc-300 border border-zinc-700 rounded-xl">
+                            <p class="text-center text-[10px] text-[var(--ink-faint)] mt-6">15 flip holes + 3 wolf holes • Venmo settle at the end</p>
+                            <button type="button" onclick="toggleScorecard()" class="mt-4 w-full py-2 text-xs text-[var(--accent-emerald)] border border-[var(--border-strong)] rounded-xl">View live scorecard</button>
+                            <button type="button" onclick="openSavedGames()" class="mt-2 w-full py-2 text-xs text-[var(--ink)] border border-[var(--border-strong)] rounded-xl">
                                 <i class="fa-solid fa-clock-rotate-left"></i> Past rounds
                             </button>
                         </div>
                         
                         <div class="mt-6 text-center">
                             <button onclick="showRulesModal()" 
-                                    class="text-xs text-zinc-400 hover:text-zinc-300 flex items-center gap-1.5 mx-auto">
+                                    class="text-xs text-[var(--ink-dim)] hover:text-[var(--ink)] flex items-center gap-1.5 mx-auto">
                                 <i class="fa-solid fa-book"></i>
                                 <span>View Full Rules</span>
                             </button>
@@ -1535,9 +1284,9 @@
                 btn.onclick = () => {
                     state.course = btn.dataset.course;
                     document.querySelectorAll('.course-btn').forEach(b => {
-                        b.className = b.className.replace(/bg-red-700 border-red-500 text-white/, 'bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600');
+                        b.className = b.className.replace('bg-red-700 border-red-500 text-white', 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600');
                     });
-                    btn.className = btn.className.replace(/bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600/, 'bg-red-700 border-red-500 text-white');
+                    btn.className = btn.className.replace('bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600', 'bg-red-700 border-red-500 text-white');
                 };
             });
 
@@ -1554,9 +1303,9 @@
                 document.querySelectorAll('.holes-preset').forEach(b => {
                     const hn = parseInt(b.dataset.holes, 10);
                     if (hn === n) {
-                        b.className = b.className.replace(/bg-zinc-950 border-zinc-700 text-zinc-300/, 'bg-red-700 border-red-500 text-white');
+                        b.className = b.className.replace('bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)]', 'bg-red-700 border-red-500 text-white');
                     } else {
-                        b.className = b.className.replace(/bg-red-700 border-red-500 text-white/, 'bg-zinc-950 border-zinc-700 text-zinc-300');
+                        b.className = b.className.replace('bg-red-700 border-red-500 text-white', 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)]');
                     }
                 });
             }
@@ -1594,9 +1343,9 @@
                         state.baseBet = parseInt(btn.dataset.bet);
                     }
                     document.querySelectorAll('.bet-choice-btn').forEach(b => {
-                        b.className = b.className.replace(/bg-red-700 border-red-500 text-white/, 'bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600');
+                        b.className = b.className.replace('bg-red-700 border-red-500 text-white', 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600');
                     });
-                    btn.className = btn.className.replace(/bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-red-600/, 'bg-red-700 border-red-500 text-white');
+                    btn.className = btn.className.replace('bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)] hover:border-red-600', 'bg-red-700 border-red-500 text-white');
                 };
             });
 
@@ -1692,6 +1441,10 @@
             return `
                 <div class="min-h-screen pb-12">
                     <!-- Top Header -->
+                    <!-- This header bar's background is a constant dark green regardless of
+                         theme (see .golf-header in styles.css) -- so everything inside it
+                         intentionally uses fixed dark-mode-style classes, not theme tokens,
+                         even on the light theme. -->
                     <div class="golf-header sticky top-0 z-50 border-b border-emerald-900/50">
                         <div class="max-w-[1080px] mx-auto px-4 py-4 flex items-center justify-between">
                             <div class="flex items-center gap-3">
@@ -1701,35 +1454,35 @@
                                     <div class="text-[9px] text-zinc-500 tracking-widest uppercase mt-0.5">Weekends are for Flip</div>
                                 </div>
                                 <div class="ml-auto flex items-center gap-2">
-                                    
+
                                     ${isEditor() ? '' : `<span class="text-[10px] text-amber-400 px-2 py-1 rounded-lg bg-amber-900/40 border border-amber-800">VIEW ONLY</span>`}
-                                    <button onclick="logoutAuth()" class="viewer-safe text-[10px] px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-600 text-zinc-400">New Round</button>
-                                    <button onclick="toggleScorecard()" class="viewer-safe text-[10px] px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-600 text-emerald-400">Scorecard</button>
+                                    <button onclick="logoutAuth()" class="viewer-safe text-[10px] px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-400">New Round</button>
+                                    <button onclick="toggleScorecard()" class="viewer-safe text-[10px] px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-emerald-400">Scorecard</button>
                                 </div>
                             </div>
-                            
+
                             <div class="flex items-center gap-4">
                                 <div class="text-right">
                                     <div class="text-xs text-red-400/70">HOLE</div>
                                     <div class="font-display text-4xl leading-none tracking-tighter">${state.currentHole}<span class="text-xl text-red-400/40">/${getTotalHoles()}</span></div>
                                 </div>
-                                
+
                                 <div class="hidden sm:block w-px h-9 bg-white/10"></div>
-                                
-                                <button onclick="showRulesModal()" 
+
+                                <button onclick="showRulesModal()"
                                         class="flex items-center gap-2 px-4 py-2 text-sm bg-white/5 hover:bg-white/10 rounded-2xl border border-white/10 transition-colors">
                                     <i class="fa-solid fa-book text-red-400"></i>
                                     <span class="hidden md:inline text-sm">Rules</span>
                                 </button>
-                                
-                                <button onclick="resetRound()" 
+
+                                <button onclick="resetRound()"
                                         class="flex items-center gap-2 px-4 py-2 text-sm bg-red-900/30 hover:bg-red-900/50 text-red-400 rounded-2xl border border-red-900/50 transition-colors">
                                     <i class="fa-solid fa-redo"></i>
                                     <span class="hidden md:inline text-sm">New Round</span>
                                 </button>
                             </div>
                         </div>
-                        
+
                         <!-- Progress -->
                         <div class="max-w-[1080px] mx-auto px-4 pb-3">
                             <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -1742,8 +1495,8 @@
                         <!-- Standings -->
                         <div class="mb-6">
                             <div class="flex items-center justify-between mb-3 px-1">
-                                <div class="section-header text-red-400">CURRENT STANDINGS</div>
-                                <div class="text-xs text-zinc-400">After hole ${state.currentHole - 1}</div>
+                                <div class="section-header text-[var(--accent-red)]">CURRENT STANDINGS</div>
+                                <div class="text-xs text-[var(--ink-dim)]">After hole ${state.currentHole - 1}</div>
                             </div>
                             
                             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -1751,13 +1504,13 @@
                                     const isPositive = player.total > 0;
                                     const isNegative = player.total < 0;
                                     return `
-                                        <div class="player-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex items-center gap-4">
-                                            <div class="w-10 h-10 rounded-2xl bg-zinc-800 flex items-center justify-center flex-shrink-0 ring-1 ring-inset ring-white/5">
-                                                <span class="font-display text-xl text-red-400">${player.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</span>
+                                        <div class="player-card bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-4 flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-2xl bg-[var(--surface-2)] flex items-center justify-center flex-shrink-0 ring-1 ring-inset ring-white/5">
+                                                <span class="font-display text-xl text-[var(--accent-red)]">${player.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</span>
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <div class="font-semibold truncate">${player.name}</div>
-                                                <div class="font-display text-3xl tracking-tighter stat-value ${isPositive ? 'money-positive' : isNegative ? 'money-negative' : 'text-zinc-400'}">
+                                                <div class="font-display text-3xl tracking-tighter stat-value ${isPositive ? 'money-positive' : isNegative ? 'money-negative' : 'text-[var(--ink-dim)]'}">
                                                     ${player.total >= 0 ? '+' : ''}$${player.total}
                                                 </div>
                                             </div>
@@ -1768,9 +1521,9 @@
                         </div>
 
                         <!-- Main Hole Card -->
-                        <div class="hole-card bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
+                        <div class="hole-card bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-hidden">
                             <!-- Hole Header -->
-                            <div class="px-6 pt-5 pb-4 bg-zinc-950 flex items-center justify-between border-b border-zinc-800">
+                            <div class="px-6 pt-5 pb-4 bg-[var(--bg)] flex items-center justify-between border-b border-[var(--border)]">
                                 <div>
                                     <div class="flex items-center gap-3">
                                         <span class="font-display text-5xl tracking-tighter">${state.currentHole}</span>
@@ -1782,9 +1535,9 @@
                                 </div>
                                 
                                 <div class="text-right">
-                                    <div class="text-xs text-zinc-400">HOLE INFO</div>
+                                    <div class="text-xs text-[var(--ink-dim)]">HOLE INFO</div>
                                     <div class="font-display text-xl tracking-tighter">Par ${getPar(state.currentHole)} · ${getHoleInfo(state.currentHole).yds || '—'} yds</div>
-                                    <div class="text-[10px] text-zinc-500 mt-0.5">Bet $${state.baseBet} · ${(COURSES[state.course]||COURSES.dye).name.split('(')[0].trim()}</div>
+                                    <div class="text-[10px] text-[var(--ink-faint)] mt-0.5">Bet $${state.baseBet} · ${(COURSES[state.course]||COURSES.dye).name.split('(')[0].trim()}</div>
                                 </div>
                             </div>
 
@@ -1796,28 +1549,28 @@
                         <!-- Hole History Accordion -->
                         ${state.holeHistory.length > 0 ? `
                         <div class="mt-8">
-                            <details class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
-                                <summary class="px-6 py-4 cursor-pointer flex items-center justify-between text-sm font-medium hover:bg-zinc-950 transition-colors">
+                            <details class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-hidden">
+                                <summary class="px-6 py-4 cursor-pointer flex items-center justify-between text-sm font-medium hover:bg-[var(--bg)] transition-colors">
                                     <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-history text-red-400"></i>
+                                        <i class="fa-solid fa-history text-[var(--accent-red)]"></i>
                                         <span>ROUND HISTORY (${state.holeHistory.length} holes completed)</span>
                                     </div>
                                     <i class="fa-solid fa-chevron-down transition-transform details-chevron"></i>
                                 </summary>
-                                <div class="px-6 pb-6 pt-2 border-t border-zinc-800 text-sm">
+                                <div class="px-6 pb-6 pt-2 border-t border-[var(--border)] text-sm">
                                     ${state.holeHistory.map(h => `
-                                        <div class="flex items-start justify-between py-3 border-b border-zinc-800 last:border-none">
+                                        <div class="flex items-start justify-between py-3 border-b border-[var(--border)] last:border-none">
                                             <div>
-                                                <span class="font-mono text-red-400 font-bold">HOLE ${h.hole}</span>
-                                                <span class="ml-2 text-xs px-2 py-0.5 rounded bg-zinc-800">${h.type.toUpperCase()}</span>
-                                                <div class="text-xs text-zinc-400 mt-0.5">${h.summary}</div>
+                                                <span class="font-mono text-[var(--accent-red)] font-bold">HOLE ${h.hole}</span>
+                                                <span class="ml-2 text-xs px-2 py-0.5 rounded bg-[var(--surface-2)]">${h.type.toUpperCase()}</span>
+                                                <div class="text-xs text-[var(--ink-dim)] mt-0.5">${h.summary}</div>
                                             </div>
                                             <div class="text-right text-xs font-mono">
                                                 ${Object.entries(h.nets || {}).map(([pid, delta]) => {
                                                     const p = state.players.find(pl => pl.id == pid);
                                                     if (!p) return '';
                                                     const sign = delta > 0 ? '+' : '';
-                                                    return `<div class="${delta > 0 ? 'text-red-400' : 'text-red-400'}">${p.name.split(' ')[0]}: ${sign}$${delta}</div>`;
+                                                    return `<div class="${delta > 0 ? 'text-[var(--accent-red)]' : 'text-[var(--accent-red)]'}">${p.name.split(' ')[0]}: ${sign}$${delta}</div>`;
                                                 }).join('')}
                                             </div>
                                         </div>
@@ -1889,7 +1642,7 @@
                                         <div class="flex flex-wrap gap-2">
                                             ${majorityTeam.map(m => `
                                                 <button onclick="selectLonePartner(${m.id})" 
-                                                        class="px-4 py-1.5 text-xs rounded-2xl transition-all ${data.special.partnerId === m.id ? 'bg-red-700 text-white' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300'}">
+                                                        class="px-4 py-1.5 text-xs rounded-2xl transition-all ${data.special.partnerId === m.id ? 'bg-red-700 text-white' : 'bg-[var(--surface-2)] hover:bg-[var(--surface-2)] text-[var(--ink)]'}">
                                                     ${m.name}
                                                 </button>
                                             `).join('')}
@@ -1944,34 +1697,34 @@
                 return `
                 <div>
                     <div class="mb-5">
-                        <div class="section-header text-red-400 mb-3">TEAMS — HOLE ${state.currentHole}</div>
+                        <div class="section-header text-[var(--accent-red)] mb-3">TEAMS — HOLE ${state.currentHole}</div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                             <div class="rounded-3xl p-4 border border-red-800/60 bg-red-950/40">
                                 <div class="text-xs font-bold tracking-widest text-red-400 mb-2">RED TEAM</div>
                                 <div class="space-y-1.5">
-                                    ${(redTeam.length ? redTeam : []).map(p => `<div class="text-base font-semibold text-red-100">${p.name}</div>`).join('') || '<div class="text-xs text-red-400/60">—</div>'}
+                                    ${(redTeam.length ? redTeam : []).map(p => `<div class="text-base font-semibold text-red-100">${p.name}</div>`).join('') || '<div class="text-xs text-red-400">—</div>'}
                                 </div>
                             </div>
                             <div class="rounded-3xl p-4 border border-blue-800/60 bg-blue-950/40">
                                 <div class="text-xs font-bold tracking-widest text-blue-400 mb-2">BLUE TEAM</div>
                                 <div class="space-y-1.5">
-                                    ${(blueTeam.length ? blueTeam : []).map(p => `<div class="text-base font-semibold text-blue-100">${p.name}</div>`).join('') || '<div class="text-xs text-blue-400/60">—</div>'}
+                                    ${(blueTeam.length ? blueTeam : []).map(p => `<div class="text-base font-semibold text-blue-100">${p.name}</div>`).join('') || '<div class="text-xs text-blue-400">—</div>'}
                                 </div>
                             </div>
                         </div>
                         ${specialNote || ''}
-                        <div class="section-header text-red-400 mb-3">ENTER SCORES</div>
-                        <p class="text-[11px] text-zinc-400 mb-3">Strokes 1–7. After each score, focus moves to the next player.</p>
+                        <div class="section-header text-[var(--accent-red)] mb-3">ENTER SCORES</div>
+                        <p class="text-[11px] text-[var(--ink-dim)] mb-3">Strokes 1–7. After each score, focus moves to the next player.</p>
                         <div class="flex flex-col gap-3" id="score-entry-list">
                             ${order.map((player, idx) => {
                                 const flip = data.flips[player.id];
-                                const border = flip === 'red' ? 'border-red-700/70' : (flip === 'blue' ? 'border-blue-700/70' : 'border-zinc-700');
+                                const border = flip === 'red' ? 'border-red-700/70' : (flip === 'blue' ? 'border-blue-700/70' : 'border-[var(--border-strong)]');
                                 const scoreVal = data.scores[player.id] !== undefined ? data.scores[player.id] : '';
                                 return `
-                                <div class="bg-zinc-950 border ${border} rounded-2xl px-4 py-3 flex items-center gap-4">
+                                <div class="bg-[var(--bg)] border ${border} rounded-2xl px-4 py-3 flex items-center gap-4">
                                     <div class="flex-1">
                                         <div class="font-semibold text-base">${player.name}</div>
-                                        <div class="text-[10px] uppercase tracking-wide ${flip==='red'?'text-red-400':(flip==='blue'?'text-blue-400':'text-zinc-500')}">${flip ? flip + ' team' : ''}</div>
+                                        <div class="text-[10px] uppercase tracking-wide ${flip==='red'?'text-[var(--accent-red)]':(flip==='blue'?'text-[var(--accent-blue)]':'text-[var(--ink-faint)]')}">${flip ? flip + ' team' : ''}</div>
                                     </div>
                                     <input type="number" inputmode="numeric" pattern="[1-7]*" min="1" max="7" step="1"
                                            value="${scoreVal}"
@@ -1979,7 +1732,7 @@
                                            data-player-id="${player.id}"
                                            id="score-input-${player.id}"
                                            oninput="onScoreTyped(${player.id}, this)"
-                                           class="w-16 bg-zinc-900 border border-zinc-600 focus:border-red-500 rounded-xl px-2 py-3 text-center font-mono text-xl outline-none">
+                                           class="w-16 bg-[var(--surface)] border border-[var(--border-strong)] focus:border-red-500 rounded-xl px-2 py-3 text-center font-mono text-xl outline-none">
                                 </div>`;
                             }).join('')}
                         </div>
@@ -1990,7 +1743,7 @@
                             CALCULATE RESULT
                         </button>
                         <button onclick="unlockTeamsForEdit()"
-                                class="golf-btn px-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-2xl text-sm">
+                                class="golf-btn px-6 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-2xl text-sm">
                             BACK TO FLIPS
                         </button>
                     </div>
@@ -2003,23 +1756,23 @@
                     <div class="mb-5">
                         ${(data.sameColorStreak || 0) > 0 && !locked ? `
                         <div class="mb-4 p-4 bg-amber-900/50 border-2 border-amber-500 rounded-2xl text-center">
-                            <div class="text-amber-300 font-bold">REFLIP — BET IS ×${Math.pow(2, data.sameColorStreak || 1)}</div>
+                            <div class="text-amber-400 font-bold">REFLIP — BET IS ×${Math.pow(2, data.sameColorStreak || 1)}</div>
                             <div class="text-xs text-amber-100/80 mt-1">Flip everyone again. If all same color, bet doubles again.</div>
                         </div>` : ''}
-                        <div class="section-header text-red-400 mb-3 flex items-center justify-between">
+                        <div class="section-header text-[var(--accent-red)] mb-3 flex items-center justify-between">
                             <span>COIN FLIPS — SWIPE FOR TEAMS</span>
                             ${!locked ? `
                                 <button onclick="randomizeAllFlips()" 
-                                        class="text-xs flex items-center gap-1.5 px-4 py-1 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">
+                                        class="text-xs flex items-center gap-1.5 px-4 py-1 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] rounded-2xl transition-colors">
                                     <i class="fa-solid fa-dice"></i>
                                     <span>RANDOMIZE ALL</span>
                                 </button>` : ''}
                         </div>
                         
-                                                <p class="text-[11px] text-zinc-500 mb-4 text-center tracking-wide">
-                            Swipe <span class="text-blue-400 font-semibold">left for Blue</span>
-                            <span class="text-zinc-600 mx-1">·</span>
-                            <span class="text-red-400 font-semibold">right for Red</span>
+                                                <p class="text-[11px] text-[var(--ink-faint)] mb-4 text-center tracking-wide">
+                            Swipe <span class="text-[var(--accent-blue)] font-semibold">left for Blue</span>
+                            <span class="text-[var(--ink-faint)] mx-1">·</span>
+                            <span class="text-[var(--accent-red)] font-semibold">right for Red</span>
                         </p>
                         <div class="flex flex-col gap-3.5">
                             ${state.players.map(player => {
@@ -2069,7 +1822,7 @@
                                     <div class="coin red-coin"><i class="fa-solid fa-circle"></i></div>
                                     <div>
                                         <span class="font-bold text-red-400">RED TEAM</span>
-                                        <span class="text-xs ml-2 text-red-400/60">(${redTeam.length})</span>
+                                        <span class="text-xs ml-2 text-red-400">(${redTeam.length})</span>
                                     </div>
                                 </div>
                                 <div class="space-y-2">
@@ -2078,7 +1831,7 @@
                                             <div class="w-2.5 h-2.5 bg-red-500 rounded-full flex-shrink-0"></div>
                                             <span>${p.name}</span>
                                         </div>
-                                    `).join('') : `<div class="text-xs text-red-400/60 italic">No players</div>`}
+                                    `).join('') : `<div class="text-xs text-red-400 italic">No players</div>`}
                                 </div>
                             </div>
                             
@@ -2088,7 +1841,7 @@
                                     <div class="coin blue-coin"><i class="fa-solid fa-circle"></i></div>
                                     <div>
                                         <span class="font-bold text-blue-400">BLUE TEAM</span>
-                                        <span class="text-xs ml-2 text-blue-400/60">(${blueTeam.length})</span>
+                                        <span class="text-xs ml-2 text-blue-400">(${blueTeam.length})</span>
                                     </div>
                                 </div>
                                 <div class="space-y-2">
@@ -2097,28 +1850,28 @@
                                             <div class="w-2.5 h-2.5 bg-blue-500 rounded-full flex-shrink-0"></div>
                                             <span>${p.name}</span>
                                         </div>
-                                    `).join('') : `<div class="text-xs text-blue-400/60 italic">No players</div>`}
+                                    `).join('') : `<div class="text-xs text-blue-400 italic">No players</div>`}
                                 </div>
                             </div>
                         </div>
                     ` : ''}
                     
                     <!-- Bet & Achievement -->
-                    <div class="mt-8 pt-6 border-t border-zinc-800">
+                    <div class="mt-8 pt-6 border-t border-[var(--border)]">
                         <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
                             <!-- Bet Preview -->
                             <div class="lg:col-span-3">
-                                <div class="section-header text-red-400 mb-2">HOLE BET PREVIEW</div>
-                                <div class="bg-zinc-950 border border-zinc-700 rounded-2xl p-5">
+                                <div class="section-header text-[var(--accent-red)] mb-2">HOLE BET PREVIEW</div>
+                                <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl p-5">
                                     <div class="flex items-baseline justify-between">
                                         <div>
-                                            <div class="text-xs text-zinc-400">EFFECTIVE BET PER PLAYER</div>
+                                            <div class="text-xs text-[var(--ink-dim)]">EFFECTIVE BET PER PLAYER</div>
                                             <div class="font-display text-6xl tracking-tighter">$${effectiveBet}</div>
                                         </div>
                                         <div class="text-right text-xs">
-                                            <div class="text-red-400">×${previewMulti} flip</div>
-                                            <div class="text-amber-400">×${achievementMulti} shot</div>
-                                            <div class="text-[10px] text-zinc-400 mt-1">${previewNote || 'Balanced ×1'}</div>
+                                            <div class="text-[var(--accent-red)]">×${previewMulti} flip</div>
+                                            <div class="text-[var(--accent-amber)]">×${achievementMulti} shot</div>
+                                            <div class="text-[10px] text-[var(--ink-dim)] mt-1">${previewNote || 'Balanced ×1'}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -2127,15 +1880,15 @@
                             ${locked ? `
                             <!-- Achievement (only after teams locked) -->
                             <div class="lg:col-span-2">
-                                <div class="section-header text-red-400 mb-2">NOTABLE SHOT ON HOLE</div>
+                                <div class="section-header text-[var(--accent-red)] mb-2">NOTABLE SHOT ON HOLE</div>
                                 <select id="achievement-select" onchange="updateAchievement(this.value)"
-                                        class="w-full bg-zinc-950 border border-zinc-700 focus:border-red-500 text-lg rounded-2xl px-5 py-[17px] outline-none">
+                                        class="w-full bg-[var(--bg)] border border-[var(--border-strong)] focus:border-red-500 text-lg rounded-2xl px-5 py-[17px] outline-none">
                                     <option value="none" ${data.achievement === 'none' ? 'selected' : ''}>None (par or worse) — ×1</option>
                                     <option value="birdie" ${data.achievement === 'birdie' ? 'selected' : ''}>Birdie made — ×2</option>
                                     <option value="eagle" ${data.achievement === 'eagle' ? 'selected' : ''}>Eagle made — ×3</option>
                                     <option value="albatross" ${data.achievement === 'albatross' ? 'selected' : ''}>Albatross! — ×4</option>
                                 </select>
-                                <p class="text-[10px] text-zinc-400 mt-1.5 px-1">Multiplies the entire hole payout (applies to winning side)</p>
+                                <p class="text-[10px] text-[var(--ink-dim)] mt-1.5 px-1">Multiplies the entire hole payout (applies to winning side)</p>
                             </div>
                             ` : ''}
                         </div>
@@ -2144,25 +1897,25 @@
                     ${locked && !(data.special && data.special.type === 'all-same' && !data.playIndividual) ? `
                     <!-- Scores — shown only after teams are locked (or individual chosen) -->
                     <div class="mt-6">
-                        <div class="section-header text-red-400 mb-3">PLAYER SCORES (gross strokes)</div>
+                        <div class="section-header text-[var(--accent-red)] mb-3">PLAYER SCORES (gross strokes)</div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             ${state.players.map(player => {
                                 const scoreVal = data.scores[player.id] !== undefined ? data.scores[player.id] : '';
                                 return `
-                                    <div class="bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 flex items-center gap-3">
+                                    <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl px-4 py-3 flex items-center gap-3">
                                         <div class="flex-1 text-sm font-medium truncate">${player.name}</div>
                                         <input type="number" value="${scoreVal}" step="1" min="1" max="7" inputmode="numeric"
                                                oninput="updatePlayerScore(${player.id}, this.value)" onchange="updatePlayerScore(${player.id}, this.value)"
-                                               class="w-20 bg-zinc-900 border border-zinc-600 focus:border-red-500 rounded-xl px-3 py-2 text-center font-mono text-lg outline-none">
+                                               class="w-20 bg-[var(--surface)] border border-[var(--border-strong)] focus:border-red-500 rounded-xl px-3 py-2 text-center font-mono text-lg outline-none">
                                     </div>
                                 `;
                             }).join('')}
                         </div>
-                        <p class="text-[10px] text-center text-zinc-400 mt-2">Enter actual strokes (1–7 max). App calculates vs par for birdie/eagle multipliers.</p>
+                        <p class="text-[10px] text-center text-[var(--ink-dim)] mt-2">Enter actual strokes (1–7 max). App calculates vs par for birdie/eagle multipliers.</p>
                     </div>
                     ` : `
-                    <div class="mt-6 p-4 bg-zinc-900/50 border border-zinc-700 rounded-2xl text-center text-sm text-zinc-400">
-                        Flip all players, then tap <strong class="text-white">LOCK TEAMS</strong> to move on to scoring.
+                    <div class="mt-6 p-4 bg-[var(--surface)]/50 border border-[var(--border-strong)] rounded-2xl text-center text-sm text-[var(--ink-dim)]">
+                        Flip all players, then tap <strong class="text-[var(--ink)]">LOCK TEAMS</strong> to move on to scoring.
                     </div>
                     `}
                     
@@ -2171,7 +1924,7 @@
                     <div class="mt-8 flex flex-col sm:flex-row gap-3">
                         ${!locked ? `
                             <button onclick="lockFlips()" 
-                                    class="golf-btn flex-1 bg-red-700 hover:bg-red-600 disabled:bg-zinc-700 disabled:text-zinc-400 text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-lg ${!canLock ? 'opacity-60 cursor-not-allowed' : ''}"
+                                    class="golf-btn flex-1 bg-red-700 hover:bg-red-600 disabled:bg-[var(--surface-2)] disabled:text-[var(--ink-dim)] text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-lg ${!canLock ? 'opacity-60 cursor-not-allowed' : ''}"
                                     ${!canLock ? 'disabled' : ''}>
                                 <i class="fa-solid fa-lock"></i>
                                 <span>LOCK TEAMS</span>
@@ -2189,7 +1942,7 @@
                             </button>
                             
                             <button onclick="resetCurrentHoleData()" 
-                                    class="golf-btn px-8 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-sm rounded-2xl flex items-center justify-center gap-2">
+                                    class="golf-btn px-8 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm rounded-2xl flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-undo"></i>
                                 <span>RESET</span>
                             </button>
@@ -2252,14 +2005,14 @@
                 return `
                 <div>
                     <div class="mb-5">
-                        <div class="section-header text-amber-400 mb-3">WOLF TEAMS — HOLE ${state.currentHole}</div>
+                        <div class="section-header text-[var(--accent-amber)] mb-3">WOLF TEAMS — HOLE ${state.currentHole}</div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                             <div class="rounded-3xl p-4 border border-amber-800/60 bg-amber-950/40">
                                 <div class="text-xs font-bold tracking-widest text-amber-400 mb-2">${data.loneWolf ? 'LONE WOLF' : 'WOLF + PARTNER'}</div>
                                 <div class="space-y-1.5">
                                     ${wolfSide.map(p => `<div class="text-base font-semibold text-amber-100">${p.name}</div>`).join('') || '—'}
                                 </div>
-                                <div class="text-[11px] text-amber-400/70 mt-3">
+                                <div class="text-[11px] text-amber-400 mt-3">
                                     ${data.loneWolf
                                         ? ('$' + (data.wolfWager * 2) + ' per opponent (unit ×2)')
                                         : (nPlayers === 5
@@ -2267,25 +2020,25 @@
                                             : ('$' + data.wolfWager + ' per player'))}
                                 </div>
                             </div>
-                            <div class="rounded-3xl p-4 border border-zinc-700 bg-zinc-950">
-                                <div class="text-xs font-bold tracking-widest text-zinc-400 mb-2">THE FIELD</div>
+                            <div class="rounded-3xl p-4 border border-[var(--border-strong)] bg-[var(--bg)]">
+                                <div class="text-xs font-bold tracking-widest text-[var(--ink-dim)] mb-2">THE FIELD</div>
                                 <div class="space-y-1.5">
-                                    ${otherSide.map(p => `<div class="text-base font-semibold text-zinc-200">${p.name}</div>`).join('') || '—'}
+                                    ${otherSide.map(p => `<div class="text-base font-semibold text-[var(--ink)]">${p.name}</div>`).join('') || '—'}
                                 </div>
                             </div>
                         </div>
-                        <div class="section-header text-red-400 mb-3">ENTER SCORES</div>
-                        <p class="text-[11px] text-zinc-400 mb-3">Strokes 1–7. After each score, focus moves to the next player.</p>
+                        <div class="section-header text-[var(--accent-red)] mb-3">ENTER SCORES</div>
+                        <p class="text-[11px] text-[var(--ink-dim)] mb-3">Strokes 1–7. After each score, focus moves to the next player.</p>
                         <div class="flex flex-col gap-3" id="score-entry-list">
                             ${order.map((player, idx) => {
                                 const onWolf = wolfSide.some(w => w.id === player.id);
-                                const border = onWolf ? 'border-amber-700/70' : 'border-zinc-700';
+                                const border = onWolf ? 'border-amber-700/70' : 'border-[var(--border-strong)]';
                                 const scoreVal = data.scores[player.id] !== undefined ? data.scores[player.id] : '';
                                 return `
-                                <div class="bg-zinc-950 border ${border} rounded-2xl px-4 py-3 flex items-center gap-4">
+                                <div class="bg-[var(--bg)] border ${border} rounded-2xl px-4 py-3 flex items-center gap-4">
                                     <div class="flex-1">
                                         <div class="font-semibold text-base">${player.name}</div>
-                                        <div class="text-[10px] uppercase tracking-wide ${onWolf ? 'text-amber-400' : 'text-zinc-500'}">${onWolf ? (data.loneWolf ? 'lone wolf' : 'wolf team') : 'field'}</div>
+                                        <div class="text-[10px] uppercase tracking-wide ${onWolf ? 'text-[var(--accent-amber)]' : 'text-[var(--ink-faint)]'}">${onWolf ? (data.loneWolf ? 'lone wolf' : 'wolf team') : 'field'}</div>
                                     </div>
                                     <input type="number" inputmode="numeric" pattern="[1-7]*" min="1" max="7" step="1"
                                            value="${scoreVal}"
@@ -2293,7 +2046,7 @@
                                            data-player-id="${player.id}"
                                            id="score-input-${player.id}"
                                            oninput="onScoreTyped(${player.id}, this)"
-                                           class="w-16 bg-zinc-900 border border-zinc-600 focus:border-red-500 rounded-xl px-2 py-3 text-center font-mono text-xl outline-none">
+                                           class="w-16 bg-[var(--surface)] border border-[var(--border-strong)] focus:border-red-500 rounded-xl px-2 py-3 text-center font-mono text-xl outline-none">
                                 </div>`;
                             }).join('')}
                         </div>
@@ -2304,7 +2057,7 @@
                             CALCULATE RESULT
                         </button>
                         <button onclick="unlockWolfTeamsForEdit()"
-                                class="golf-btn px-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-2xl text-sm">
+                                class="golf-btn px-6 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-2xl text-sm">
                             BACK TO WOLF SETUP
                         </button>
                     </div>
@@ -2317,8 +2070,8 @@
                         <div class="flex items-start gap-4">
                             <div class="text-5xl mt-1"><i class="fa-solid fa-wolf-pack-battalion text-amber-400"></i></div>
                             <div class="flex-1">
-                                <div class="font-semibold text-xl text-amber-300">WOLF HOLE — Catch-up Mode</div>
-                                <p class="text-sm text-amber-400/80 mt-1">The player(s) down the most get to set the stakes and pick their partner to try to claw back money.</p>
+                                <div class="font-semibold text-xl text-amber-400">WOLF HOLE — Catch-up Mode</div>
+                                <p class="text-sm text-amber-400 mt-1">The player(s) down the most get to set the stakes and pick their partner to try to claw back money.</p>
                                 
                                 ${wolfCandidates.length > 1 ? `
                                     <div class="mt-4">
@@ -2326,7 +2079,7 @@
                                         <div class="flex flex-wrap gap-2">
                                             ${wolfCandidates.map(cand => `
                                                 <button onclick="selectWolf(${cand.id})" 
-                                                        class="px-5 py-2 rounded-2xl text-sm font-medium transition-all ${data.wolfId === cand.id ? 'bg-amber-600 text-white' : 'bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-900/50'}">
+                                                        class="px-5 py-2 rounded-2xl text-sm font-medium transition-all ${data.wolfId === cand.id ? 'bg-amber-600 text-white' : 'bg-[var(--surface-2)] hover:bg-[var(--surface-2)] text-amber-400 border border-amber-900/50'}">
                                                     ${cand.name} <span class="text-xs opacity-60">(down $${Math.abs(cand.total)})</span>
                                                 </button>
                                             `).join('')}
@@ -2334,8 +2087,8 @@
                                     </div>
                                 ` : wolfCandidates.length === 1 ? `
                                     <div class="mt-4 inline-flex items-center gap-2 bg-amber-900/40 px-4 py-2 rounded-2xl text-sm">
-                                        <span class="font-semibold text-amber-300">${wolfCandidates[0].name}</span> 
-                                        <span class="text-amber-400/70">is the Wolf (down $${currentDeficit})</span>
+                                        <span class="font-semibold text-amber-400">${wolfCandidates[0].name}</span> 
+                                        <span class="text-amber-400">is the Wolf (down $${currentDeficit})</span>
                                     </div>
                                 ` : ''}
                             </div>
@@ -2346,7 +2099,7 @@
                         <!-- Wolf Setup -->
                         <div class="space-y-6">
                             <div>
-                                <div class="section-header text-amber-400 mb-3">SET YOUR WAGER</div>
+                                <div class="section-header text-[var(--accent-amber)] mb-3">SET YOUR WAGER</div>
                                 <p class="text-[11px] text-amber-200/70 mb-3">
                                     ${nPlayers === 5
                                         ? 'Down $' + currentDeficit + ' → max half = $' + Math.floor(currentDeficit/2) + '. Pick a pair: <strong>2-player team</strong> amount &amp; <strong>3-player team</strong> amount (totals match).'
@@ -2355,7 +2108,7 @@
                                 <div class="grid grid-cols-1 gap-2 mb-3">
                                     <button type="button" onclick="updateWolfWager(0)"
                                         class="w-full py-3.5 rounded-2xl text-sm font-semibold border-2 transition-colors text-left px-4
-                                        ${data.wolfWager===0 ? 'bg-amber-600 border-amber-400 text-white' : 'bg-zinc-950 border-zinc-700 text-zinc-300'}">
+                                        ${data.wolfWager===0 ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)]'}">
                                         <span class="text-base">$0</span>
                                         <span class="block text-[10px] opacity-80 mt-0.5">${nPlayers===5 ? 'No wager this hole' : 'No wager this hole'}</span>
                                     </button>
@@ -2373,32 +2126,32 @@
                                         return opts.map(o => {
                                             const selected = data.wolfWager === o.w;
                                             return '<button type="button" onclick="updateWolfWager(' + o.w + ')" class="w-full py-3.5 rounded-2xl text-sm font-semibold border-2 transition-colors text-left px-4 ' +
-                                                (selected ? 'bg-amber-600 border-amber-400 text-white' : 'bg-zinc-950 border-zinc-700 text-zinc-300') + '">' +
+                                                (selected ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[var(--bg)] border-[var(--border-strong)] text-[var(--ink)]') + '">' +
                                                 '<span class="text-base">' + o.label + '</span>' +
                                                 '<span class="block text-[10px] opacity-80 mt-0.5">' + o.sub + '</span></button>';
                                         }).join('');
                                     })()}
                                 </div>
                                 <div class="text-center mb-2">
-                                    <div class="font-display text-4xl tracking-tighter text-amber-400">
+                                    <div class="font-display text-4xl tracking-tighter text-[var(--accent-amber)]">
                                         ${nPlayers === 5 && data.wolfWager
                                             ? ('$' + data.wolfWager + '/$' + Math.round((2 * data.wolfWager) / 3))
                                             : ('$' + (data.wolfWager != null ? data.wolfWager : 0))}
                                     </div>
-                                    <div class="text-[10px] text-amber-400/60">
+                                    <div class="text-[10px] text-[var(--accent-amber)]">
                                         ${nPlayers === 5 ? '2-player team / 3-player team · max based on ½ deficit' : 'Bet per player · max $' + maxWager}
                                     </div>
                                 </div>
                             </div>
                             
                                                         <div>
-                                <div class="section-header text-amber-400 mb-3">PICK YOUR PARTNER</div>
+                                <div class="section-header text-[var(--accent-amber)] mb-3">PICK YOUR PARTNER</div>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                     ${state.players.filter(p => p.id !== (data.wolfId || wolfCandidates[0]?.id)).map(other => `
                                         <button onclick="selectWolfPartner(${other.id})" 
-                                                class="golf-btn px-5 py-4 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-3xl text-left transition-all active:scale-[0.985]">
+                                                class="golf-btn px-5 py-4 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-3xl text-left transition-all active:scale-[0.985]">
                                             <div class="font-semibold">${other.name}</div>
-                                            <div class="text-xs text-zinc-400">Current: $${other.total}</div>
+                                            <div class="text-xs text-[var(--ink-dim)]">Current: $${other.total}</div>
                                         </button>
                                     `).join('')}
                                 </div>
@@ -2412,7 +2165,7 @@
                     ` : ((data.wolfPartnerId || data.loneWolf) && data.wolfWager != null) ? `
                         <!-- Wolf Teams Confirmed -->
                         <div class="mb-6">
-                            <div class="section-header text-amber-400 mb-3">WOLF TEAM FOR HOLE ${state.currentHole}</div>
+                            <div class="section-header text-[var(--accent-amber)] mb-3">WOLF TEAM FOR HOLE ${state.currentHole}</div>
                             
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="bg-amber-950/30 border border-amber-800 rounded-3xl p-5">
@@ -2420,34 +2173,34 @@
                                     <div class="space-y-3 text-lg">
                                         ${wolfSide.map(p => `<div class="flex items-center gap-3"><i class="fa-solid fa-user text-amber-400 w-4"></i> <span class="font-semibold">${p.name}</span></div>`).join('')}
                                     </div>
-                                    <div class="mt-4 pt-4 border-t border-amber-900/60 text-xs text-amber-400/70">Wager: <span class="font-mono font-bold text-amber-300">${state.players.length===5 ? ('$' + data.wolfWager + '/$' + Math.round((2*data.wolfWager)/3) + ' (2-team / 3-team)') : ('$' + data.wolfWager + ' per player')}</span></div>
+                                    <div class="mt-4 pt-4 border-t border-amber-900/60 text-xs text-amber-400">Wager: <span class="font-mono font-bold text-amber-400">${state.players.length===5 ? ('$' + data.wolfWager + '/$' + Math.round((2*data.wolfWager)/3) + ' (2-team / 3-team)') : ('$' + data.wolfWager + ' per player')}</span></div>
                                 </div>
                                 
-                                <div class="bg-zinc-950 border border-zinc-700 rounded-3xl p-5">
-                                    <div class="uppercase text-xs tracking-[1.5px] text-zinc-400 mb-3">THE FIELD (vs)</div>
+                                <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-3xl p-5">
+                                    <div class="uppercase text-xs tracking-[1.5px] text-[var(--ink-dim)] mb-3">THE FIELD (vs)</div>
                                     <div class="space-y-3 text-lg">
-                                        ${otherSide.map(p => `<div class="flex items-center gap-3"><i class="fa-solid fa-users text-zinc-400 w-4"></i> <span>${p.name}</span></div>`).join('')}
+                                        ${otherSide.map(p => `<div class="flex items-center gap-3"><i class="fa-solid fa-users text-[var(--ink-dim)] w-4"></i> <span>${p.name}</span></div>`).join('')}
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
                                                 <div class="mt-6">
-                            <div class="bg-zinc-950 border border-amber-700/40 rounded-2xl p-5 mb-4 text-center">
-                                <div class="text-xs text-amber-400">EFFECTIVE BET THIS HOLE</div>
-                                <div class="font-display text-5xl tracking-tighter text-amber-300">$${finalBet}</div>
+                            <div class="bg-[var(--bg)] border border-amber-700/40 rounded-2xl p-5 mb-4 text-center">
+                                <div class="text-xs text-[var(--accent-amber)]">EFFECTIVE BET THIS HOLE</div>
+                                <div class="font-display text-5xl tracking-tighter text-[var(--accent-amber)]">$${finalBet}</div>
                             </div>
                             <button type="button" onclick="lockWolfTeams()"
                                 class="golf-btn w-full bg-red-700 hover:bg-red-600 text-white font-semibold py-4 rounded-2xl text-lg">
                                 LOCK TEAMS &amp; ENTER SCORES
                             </button>
                             <button type="button" onclick="(function(){ state.currentHoleData.wolfPartnerId=null; state.currentHoleData.loneWolf=false; renderApp(); })()"
-                                class="mt-3 w-full py-3 text-sm text-zinc-400 border border-zinc-700 rounded-2xl">
+                                class="mt-3 w-full py-3 text-sm text-[var(--ink-dim)] border border-[var(--border-strong)] rounded-2xl">
                                 Change partner / Lone Wolf
                             </button>
                         </div>
                     ` : `
-                        <div class="text-center py-8 text-sm text-zinc-400">
+                        <div class="text-center py-8 text-sm text-[var(--ink-dim)]">
                             Select the Wolf and set wager + partner above to continue.
                         </div>
                     `}

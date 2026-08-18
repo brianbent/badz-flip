@@ -1,0 +1,392 @@
+/* BadDadz Flip stylesheet -- extracted from index.html so the file is easier to navigate,
+   and to hold the light/dark theme tokens below.
+
+   Theme tokens: :root holds the light values (default). Dark values are applied two ways --
+   @media (prefers-color-scheme: dark) for a first-visit system preference, and
+   :root[data-theme="dark"] so the in-app toggle can override that. The toggle's choice is
+   remembered in localStorage and applied before first paint (see the inline script at the
+   top of index.html's <head>) to avoid a flash of the wrong theme.
+
+   Scope note (2026-08-18): only login, setup, and the live-game screens (flip/wolf
+   sections, the edit bar) use these tokens so far. The remaining screens -- end screen,
+   live scorecard, edit picker, past rounds, rules modal -- are still hardcoded to the dark
+   palette below and don't yet respond to the toggle. That's deliberate, tracked as
+   follow-up work in docs/MILESTONES.md, not an oversight. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+
+:root {
+    --golf-green: #166534;
+    --golf-dark: #14532d;
+    --coin-red: #dc2626;
+    --coin-blue: #2563eb;
+
+    /* Light theme (default) */
+    --bg: #f4f4f5;
+    --surface: #ffffff;
+    --surface-2: #ececee;
+    --border: #d4d4d8;
+    --border-strong: #a1a1aa;
+    --ink: #18181b;
+    --ink-dim: #52525b;
+    --ink-faint: #71717a;
+
+    /* Accent text colors (section headers, labels, badges). The Tailwind shades used
+       throughout (red-400, amber-400, etc.) were tuned for readability on a DARK
+       background -- on light backgrounds they're low-contrast and hard to read. These
+       tokens go noticeably darker/more saturated in light mode (each targets a 5.5:1+
+       contrast ratio against white, not just the bare-minimum 4.5:1, since this is an
+       outdoor golf app where screens fight sun glare) while staying visually equivalent
+       to the original shades in dark mode. */
+    --accent-red: #b91c1c;
+    --accent-amber: #92400e;
+    --accent-emerald: #065f46;
+    --accent-blue: #1d4ed8;
+    --accent-sky: #0369a1;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #09090b;
+        --surface: #18181b;
+        --surface-2: #27272a;
+        --border: #27272a;
+        --border-strong: #3f3f46;
+        --ink: #e4e4e7;
+        --ink-dim: #a1a1aa;
+        --ink-faint: #71717a;
+        --accent-red: #f87171;
+        --accent-amber: #fbbf24;
+        --accent-emerald: #34d399;
+        --accent-blue: #60a5fa;
+        --accent-sky: #7dd3fc;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #18181b;
+    --surface-2: #27272a;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --ink: #e4e4e7;
+    --ink-dim: #a1a1aa;
+    --ink-faint: #71717a;
+    --accent-red: #f87171;
+    --accent-amber: #fbbf24;
+    --accent-emerald: #34d399;
+    --accent-blue: #60a5fa;
+    --accent-sky: #7dd3fc;
+}
+:root[data-theme="light"] {
+    --bg: #f4f4f5;
+    --surface: #ffffff;
+    --surface-2: #ececee;
+    --border: #d4d4d8;
+    --border-strong: #a1a1aa;
+    --ink: #18181b;
+    --ink-dim: #52525b;
+    --ink-faint: #71717a;
+    --accent-red: #b91c1c;
+    --accent-amber: #92400e;
+    --accent-emerald: #065f46;
+    --accent-blue: #1d4ed8;
+    --accent-sky: #0369a1;
+}
+
+body {
+    padding-bottom: 5rem;
+    font-family: 'Inter', system_ui, sans-serif;
+}
+
+.font-display {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-weight: 600;
+}
+
+.golf-header {
+    background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+}
+
+.player-card {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flip-btn {
+    transition: all 0.1s ease;
+    min-height: 72px;
+}
+
+.flip-btn.active-red {
+    background-color: #dc2626;
+    color: white;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+}
+
+.flip-btn.active-blue {
+    background-color: #2563eb;
+    color: white;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+/* Team color toggle — polished */
+.team-toggle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    padding: 0.85rem 1rem 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.team-toggle-card.is-blue {
+    border-color: rgba(37, 99, 235, 0.55);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15), 0 8px 28px rgba(37, 99, 235, 0.12);
+}
+.team-toggle-card.is-red {
+    border-color: rgba(220, 38, 38, 0.55);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15), 0 8px 28px rgba(220, 38, 38, 0.12);
+}
+.team-toggle-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.team-toggle-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.team-toggle-badge.blue {
+    background: rgba(37, 99, 235, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+.team-toggle-badge.red {
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+}
+.team-toggle-badge.none {
+    background: var(--surface-2);
+    color: var(--ink-faint);
+    border: 1px solid var(--border);
+}
+.team-swipe-track {
+    position: relative;
+    height: 56px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+.team-swipe-track:active { cursor: grabbing; }
+.team-swipe-track.is-blue {
+    background: linear-gradient(90deg, #1d4ed8 0%, #1e3a8a 42%, var(--surface-2) 100%);
+    border-color: rgba(59, 130, 246, 0.5);
+}
+.team-swipe-track.is-red {
+    background: linear-gradient(90deg, var(--surface-2) 0%, #7f1d1d 58%, #b91c1c 100%);
+    border-color: rgba(248, 113, 113, 0.5);
+}
+.team-swipe-track.is-none {
+    background: radial-gradient(120% 100% at 50% 50%, var(--surface) 0%, var(--surface-2) 100%);
+}
+.team-swipe-label {
+    position: absolute;
+    top: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+    opacity: 0.35;
+    transition: opacity 0.2s ease;
+}
+.team-swipe-label.left { left: 1rem; color: #bfdbfe; }
+.team-swipe-label.right { right: 1rem; color: #fecaca; }
+.team-swipe-track.is-blue .team-swipe-label.left { opacity: 1; }
+.team-swipe-track.is-red .team-swipe-label.right { opacity: 1; }
+.team-swipe-knob {
+    position: absolute;
+    top: 5px;
+    width: 46px;
+    height: 46px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+    box-shadow:
+        0 2px 4px rgba(0,0,0,0.25),
+        0 8px 16px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+.team-swipe-track.is-blue .team-swipe-knob {
+    background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 100%);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45), 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+.team-swipe-track.is-red .team-swipe-knob {
+    background: linear-gradient(180deg, #fee2e2 0%, #f87171 100%);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45), 0 0 0 3px rgba(220, 38, 38, 0.2);
+}
+.team-swipe-knob-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: var(--border-strong);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+}
+.team-swipe-track.is-blue .team-swipe-knob-dot { background: #1e3a8a; }
+.team-swipe-track.is-red .team-swipe-knob-dot { background: #7f1d1d; }
+.team-swipe-hint {
+    margin-top: 0.55rem;
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+}
+
+.team-panel {
+    transition: all 0.3s ease;
+}
+
+.money-positive {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.money-negative {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.hole-card {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.golf-btn {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.golf-btn:active {
+    transform: scale(0.985);
+}
+
+.section-header {
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.bad-dadz {
+    background: linear-gradient(90deg, #166534, #4ade80);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.coin {
+    width: 42px;
+    height: 42px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), inset 0 2px 4px 0 rgb(255 255 255 / 0.3);
+}
+
+.tagline {
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+}
+
+.logo-glow {
+    box-shadow: 0 0 40px rgba(22, 101, 52, 0.35);
+}
+
+.header-bar {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--surface) 100%);
+    border-bottom: 1px solid var(--border);
+}
+
+.card-glow {
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 20px 40px -20px rgba(0,0,0,0.6);
+}
+
+.red-coin {
+    background: linear-gradient(145deg, #dc2626, #991b1b);
+    color: white;
+}
+
+.blue-coin {
+    background: linear-gradient(145deg, #2563eb, #1e40af);
+    color: white;
+}
+
+.app-container {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.mini-stat {
+    font-size: 0.75rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+body.viewer-mode button:not(.viewer-safe),
+body.viewer-mode input,
+body.viewer-mode select {
+    pointer-events: none !important;
+    opacity: 0.55;
+}
+body.viewer-mode .viewer-safe {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+}
+
+/* Theme toggle button (setup screen header) */
+.theme-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+.theme-toggle-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+}

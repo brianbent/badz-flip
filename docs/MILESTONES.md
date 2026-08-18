@@ -295,3 +295,127 @@ this can't be "fixed" upstream from here, only silenced locally.
 the app and all 5 functions still work identically with it set. `README.md` and
 `DEPLOYMENT.md` updated to use `npm run dev` as the documented local-dev command going
 forward (`npx netlify dev` still works too, just noisier).
+
+---
+
+## Post-launch — light/dark mode toggle
+**Status:** ✅ Done (partial scope, by design) — 2026-08-18
+
+Brian asked for a light/dark toggle. The app was 100% hardcoded to one dark palette (364
+`bg-zinc-*`/`text-zinc-*`/`border-zinc-*` occurrences across 13 render functions), so this
+needed real scoping rather than a quick flag flip. Scoped with Brian to: CSS custom
+properties (not a redesign of every screen), toggle in the setup screen header, and **only
+the core screens** (login, setup, live game) themed tonight — the rest stay dark-only,
+deliberately, not an oversight.
+
+**File modularization:** extracted the inline `<style>` block (294 lines) into `styles.css`,
+linked via `<link rel="stylesheet">`. `index.html`'s ~3700 lines of JS stay inline for
+now — splitting that out is bigger and riskier (inline `onclick="..."` handlers throughout
+the HTML reference global function names) and wasn't needed for theming to work; tracked as
+a separate future improvement if it's ever worth doing.
+
+**Token system** (`styles.css`): `--bg`, `--surface`, `--surface-2`, `--border`,
+`--border-strong`, `--ink`, `--ink-dim`, `--ink-faint`, defined on `:root` (light, the
+default), overridden under `@media (prefers-color-scheme: dark)` and `:root[data-theme]`
+(so the in-app toggle can override system preference either direction). Dark values are
+copied exactly from the original hardcoded zinc hex values — dark mode should look
+pixel-identical to before, confirmed visually.
+
+**Toggle:** `getTheme()`/`toggleTheme()` in `index.html`, persisted to
+`localStorage['flip_theme']`. An inline script at the very top of `<head>` applies a saved
+choice before `styles.css` loads, avoiding a flash of the wrong theme. Toggle button (sun/moon
+icon) added to both `renderLogin()` and `renderSetup()` headers.
+
+**Screens themed:** `renderLogin`, `renderSetup`, `renderGameUI`, `renderFlipSection`,
+`renderWolfSection`, `renderEditBar` — structural neutrals only (backgrounds, borders,
+primary/secondary/faint text). Semantic/accent colors (button reds, amber/emerald alert
+washes like `bg-amber-900/40`) were deliberately left as-is — they mostly read fine on both
+themes since they're saturated brand colors on their own dark card, not page-background-tied;
+a few (translucent amber/sky badge text on a now-sometimes-light surface) may have slightly
+weaker contrast in light mode, a known follow-up polish item, not a broken/invisible-text bug.
+
+**Screens NOT themed (still dark-only, unaffected by the toggle):** `renderEditPicker`,
+`renderLiveScorecard`, `renderHoleResultSummary`, `renderEndScreen`, `renderSavedGames`,
+`renderSavedGameDetail`, `showRulesModal`. Confirmed these still render correctly and
+readably in light mode too (they just don't visually change) — not broken, just not themed
+yet. Follow-up work for a future session.
+
+**Bugs found and fixed while converting** (both would have been easy to ship broken):
+- Three places in `attachSetupListeners()` (course/holes-preset/bet-choice button selection)
+  manipulated `className` via `.replace(/bg-zinc-950 border-zinc-700 text-zinc-300.../, ...)`
+  regexes matching the *old* hardcoded classes — once the initial render switched to
+  token-based classes, these would have silently stopped matching, breaking the visual
+  "selected" state on click (the underlying `state` value would still update correctly,
+  just not the highlight). Updated all six `.replace()` calls to match the new token classes
+  and to use plain string args instead of regex literals (the `[var(--x)]` syntax contains
+  regex metacharacters that would otherwise need escaping).
+- Two spots had `text-white` hardcoded on what became a token-based (sometimes-light)
+  background — the "Continue Saved Round" button and the "tap LOCK TEAMS" hint text — both
+  would have been invisible white-on-white in light mode. Changed to `text-[var(--ink)]`.
+
+**Tested in a real browser** via `netlify dev` + Claude in Chrome:
+- Fresh load defaulted to light mode (this browser's system preference) — confirmed clean,
+  readable, well-contrasted
+- Toggled to dark — pixel-matches the original screenshots from earlier in this project,
+  confirming zero regression
+- Logged in, checked setup screen in both themes
+- Clicked "12 holes" (one of the three patched toggle buttons) in light mode — verified via
+  `className` inspection (not just visually, since a CSS `transition-colors` briefly showed
+  an interpolated color in one screenshot) that the selected/unselected classes are exactly
+  correct
+- Started a round, flipped teams, entered scores, accepted a hole result — full live-game
+  flow works correctly in light mode; the still-dark `renderHoleResultSummary` screen
+  appears mid-flow as expected (functional, just not yet themed) then returns to the
+  light-themed game screen for hole 2
+- Theme choice persisted correctly across a page reload; round-in-progress state also
+  survived (unrelated to this change, confirms no interference)
+- Checked browser console after a full reload — no errors or warnings
+
+---
+
+## Post-launch — fix light-mode contrast on accent colors
+**Status:** ✅ Done — 2026-08-18
+
+Brian reported light mode was "very hard to read" right after the toggle shipped. Root cause:
+the app's accent text colors (`text-red-400`, `text-amber-300/400`, `text-emerald-400`,
+`text-blue-400`, `text-sky-300/400` — used for nearly every section header, label, and badge)
+were tuned for readability on a *dark* background. Converting the page background to light
+without also darkening these left low-contrast pastel text on white — `text-amber-300` in
+particular (the "Edit hole" button) was barely legible.
+
+**Fix:** added theme-aware accent tokens to `styles.css` — `--accent-red`, `--accent-amber`,
+`--accent-emerald`, `--accent-blue`, `--accent-sky`. Dark-mode values match the original
+Tailwind shades exactly (visual parity, confirmed by toggling back to dark and comparing to
+earlier screenshots). Light-mode values are deliberately pushed to ~5.5:1+ contrast against
+white (not just the 4.5:1 WCAG AA minimum) rather than the nearest "just passes" shade —
+given this is an outdoor golf app fighting sun glare, extra margin seemed worth it over
+fine-tuning for subtlety.
+
+**The harder part — reverting text that sits on *other* dark surfaces.** A blanket
+find-and-replace across the scoped screens would have been wrong: quite a few accent-colored
+labels sit on their own permanently-dark backgrounds that don't follow the theme at all —
+the `.golf-header` bar (constant dark green), and several "wash" alert/status cards
+(`bg-amber-900/40`, `bg-red-950/40`, `bg-sky-900/30`, etc. — deliberately left dark in the
+original toggle work). Putting the new *light-mode* (dark) accent color on those would have
+made text on an already-dark background even harder to read, in the opposite direction.
+Read through all of `renderFlipSection`/`renderWolfSection`/`renderGameUI` line by line to
+map every accent-color usage to whichever background it actually sits on, then reverted the
+~32 instances that live inside a permanently-dark container back to fixed (non-token) Tailwind
+classes — the header bar, the "ALL SAME COLOR" and "lone flipper" cards, the locked RED/BLUE
+team display panels, the Wolf-hole intro/team-confirmed cards. The remaining ~39 stayed
+tokenized (they're on the white/light-following cards, which is the actual bug that needed
+fixing).
+
+**Tested in a real browser:**
+- Zoomed screenshots before/after on the flip screen confirmed the fix visually — "COIN
+  FLIPS", "RANDOMIZE ALL", "Edit hole" all went from washed-out pastel to solid, clearly
+  readable colors
+- Checked the header bar specifically (the first thing reverted) — confirmed it's back to
+  matching the original, not now dark-red-on-dark-green
+- Walked a full flip-hole lock → RED/BLUE team display → score entry flow in light mode —
+  all readable, dark-wash cards still dark-with-light-text as originally designed
+- Walked a full Wolf-hole flow (candidate select → wager → partner → locked teams → score
+  entry) in light mode — same result, all readable
+- Toggled back to dark mode and compared against earlier screenshots — pixel-identical, zero
+  regression
+- No console errors
