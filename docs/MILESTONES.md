@@ -577,3 +577,17 @@ signing out from the watching screen also stops polling; confirmed deleting the 
 the watching viewer's next poll shows "This round has ended or is no longer live." and stops
 polling itself. Also curl-smoke-tested all four new functions directly (create/list/get/delete
 round-trip). No console errors throughout.
+
+---
+
+## Post-launch — one-tap sign out from the Viewer's watching screen
+**Status:** ✅ Done — 2026-08-18
+
+Brian noticed that if a live round you're watching ends or disappears, the only way back to
+login was "Back" (to the picker) then "Sign out" from there — two taps, not a dead end but not
+direct either. Added a "Sign out" button next to "Back" in the watching screen's shared header,
+covering all three of its states (loading, error/ended, loaded).
+
+**Tested in a real browser** in both light and dark mode: simulated the "round ended" state and
+confirmed Sign out goes straight to the login screen in one tap; confirmed the normal loaded
+watching state still lays out correctly with both buttons side by side, no truncation/overlap.

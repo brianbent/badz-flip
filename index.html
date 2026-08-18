@@ -3721,7 +3721,10 @@
                         <div class="font-display text-xl text-[var(--ink)] truncate">${title}</div>
                         <div class="text-[10px] text-[var(--ink-faint)]">${subtitle}</div>
                     </div>
-                    <button onclick="backToViewerPicker()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Back</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="backToViewerPicker()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Back</button>
+                        <button onclick="signOut()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Sign out</button>
+                    </div>
                 </div>`;
 
             if (!snap && !state.watchingError) {
