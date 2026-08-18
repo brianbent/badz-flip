@@ -52,6 +52,12 @@ comments), not a bug. **All functions going forward use the V2 format.**
 - `curl localhost:8888/.netlify/functions/ping` twice → `200` both times, `ts` differs,
   `readBack` matches `wrote` — confirms write-then-read against Blobs works locally
 
+**Follow-up fix:** `netlify dev` warned `ping.js is using the legacy CommonJS format` even
+though the file's content was already V2/ESM syntax — the `.js` extension (with no
+`"type": "module"` in `package.json`) made the module format ambiguous to Netlify's bundler.
+Renamed to `ping.mjs`; warning gone, behavior unchanged. **All functions from here on use
+the `.mjs` extension.**
+
 ---
 
 ## Milestone 2 — Data model + `save-game`
