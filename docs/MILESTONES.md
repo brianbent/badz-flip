@@ -131,7 +131,36 @@ proof the request came through the admin login flow (Milestone 5 wires that up c
 ---
 
 ## Milestone 5 — Reconnect real login, add admin role
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What changed** (`flip_baddadz_simple.html` only — first change to the main app file)
+- Added `ADMIN_USER`/`ADMIN_PASS` constants and a client-side `ADMIN_TOKEN` constant that
+  matches the server's `.env` value (needed later for delete-game calls in Milestone 6)
+- `isEditor()` now returns true for both `'editor'` and `'admin'` — every existing
+  editor-gated UI element automatically also works for admins, no other changes needed
+- Added `isAdmin()`; `tryLogin()` now checks admin credentials first, then editor,
+  storing the admin token in `localStorage['flip_admin_token']` on admin login
+- Added `signOut()` — clears auth and returns to login, without ending an in-progress round
+  (kept `logoutAuth()`'s existing "end round" meaning untouched)
+- **Removed both hard-forced `authMode = 'editor'` lines** (`renderApp()`, `initApp()`) —
+  login had been 100% dead code since before this project started; it's now live
+- Added a role badge + "Sign out" link to the setup screen header
+- **Found while testing:** `renderLogin()` never actually had a way to enter viewer mode —
+  `enterViewer()` was defined but not called from anywhere, even before today. Added a
+  "Just watching? View only (read-only)" link to the login screen so the viewer role is
+  actually reachable.
+
+**Tested in a real browser** (not just curl) via `netlify dev` + Claude in Chrome, fresh
+`localStorage` each time:
+- Login screen now genuinely appears (previously impossible)
+- Admin login (`BADZADMIN`/`FLIPADMIN`) → "ADMIN" badge; confirmed via devtools that
+  `localStorage['flip_admin_token']` exactly matches the server's `.env` `ADMIN_TOKEN`
+- Sign out → back to login screen
+- Editor login (`BADZ`/`FLIP`) → "SCOREKEEPER" badge (not admin)
+- Viewer link → "VIEWER" badge
+- Full regression check: editor login → filled 4 players → started a round → hole 1/18
+  game screen (flip toggles, bet preview, etc.) rendered exactly as before — no changes to
+  any game logic
 
 ---
 

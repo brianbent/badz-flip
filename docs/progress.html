@@ -320,9 +320,9 @@
     <div class="progress-block">
       <div class="progress-top">
         <span class="progress-label">Overall progress</span>
-        <span class="progress-count" id="progress-count">5 / 8 milestones</span>
+        <span class="progress-count" id="progress-count">6 / 8 milestones</span>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 62.5%"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 75%"></div></div>
     </div>
   </header>
 
@@ -483,24 +483,44 @@ correct token       &rarr; <span class="ok">200</span> {"success":true}
       </div>
     </div>
 
-    <div class="card" data-status="active">
+    <div class="card" data-status="done">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">05</span>
           <span class="card-title">Reconnect real login, add admin role</span>
         </div>
-        <span class="pill" data-status="active">In progress</span>
+        <span class="pill" data-status="done">Done</span>
       </div>
       <p class="card-goal">The existing login screen has been dead code since day one. Wire it back up and layer admin on top of editor/viewer.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Files touched</div>
+          <div class="chips">
+            <span class="chip">flip_baddadz_simple.html</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Found along the way</div>
+          <p class="card-goal" style="margin-top:0;">Viewer mode was unreachable &mdash; <code>enterViewer()</code> existed but no button ever called it, even before today. Added a "view only" link to the login screen.</p>
+        </div>
+        <div class="field">
+          <div class="field-label">Tested in a real browser</div>
+          <div class="test-line">Fresh localStorage &rarr; login screen genuinely appears
+Admin login &rarr; "ADMIN" badge, token in localStorage matches .env
+Sign out &rarr; back to login
+Editor login &rarr; "SCOREKEEPER" badge &middot; Viewer link &rarr; "VIEWER" badge
+Full round start (4 players) &rarr; game screen unchanged, no regressions</div>
+        </div>
+      </div>
     </div>
 
-    <div class="card" data-status="planned">
+    <div class="card" data-status="active">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">06</span>
           <span class="card-title">Wire <code>save-game</code> in + saved-games list screen</span>
         </div>
-        <span class="pill" data-status="planned">Planned</span>
+        <span class="pill" data-status="active">In progress</span>
       </div>
       <p class="card-goal">Auto-save on round completion, plus a new "Past rounds" screen with admin-only delete buttons.</p>
     </div>

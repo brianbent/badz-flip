@@ -407,17 +407,36 @@
 
 
         
-        // ---- Auth (editor vs viewer) ----
+        // ---- Auth (editor vs admin vs viewer) ----
         const EDITOR_USER = 'BADZ';
         const EDITOR_PASS = 'FLIP';
-        let authMode = localStorage.getItem('flip_auth_mode') || null; // 'editor' | 'viewer' | null
+        const ADMIN_USER = 'BADZADMIN';
+        const ADMIN_PASS = 'FLIPADMIN';
+        // Sent as the x-admin-token header on delete-game calls (Milestone 6). The server
+        // (netlify/functions/delete-game.mjs) checks this against its own ADMIN_TOKEN
+        // environment variable -- it must be set to the SAME value there. Like the
+        // EDITOR/ADMIN passwords above, this is visible to anyone who views page source;
+        // it proves a request came through the admin login, not that a specific person
+        // is trustworthy. Local dev value lives in .env; production value is set in the
+        // Netlify dashboard (Milestone 7).
+        const ADMIN_TOKEN = '52c048ee6a67ebe79ae0b283dbb99285f9796591a376e1bb';
+        let authMode = localStorage.getItem('flip_auth_mode') || null; // 'editor' | 'admin' | 'viewer' | null
 
-        function isEditor() { return authMode === 'editor'; }
+        // Admin can do everything an editor can, plus see delete buttons on saved games.
+        function isEditor() { return authMode === 'editor' || authMode === 'admin'; }
+        function isAdmin() { return authMode === 'admin'; }
         function isViewer() { return authMode === 'viewer'; }
 
         function tryLogin(user, pass) {
             const u = (user || '').trim().toUpperCase();
             const p = (pass || '').trim().toUpperCase();
+            if (u === ADMIN_USER.toUpperCase() && p === ADMIN_PASS.toUpperCase()) {
+                authMode = 'admin';
+                localStorage.setItem('flip_auth_mode', 'admin');
+                localStorage.setItem('flip_admin_token', ADMIN_TOKEN);
+                renderApp();
+                return true;
+            }
             if (u === EDITOR_USER.toUpperCase() && p === EDITOR_PASS.toUpperCase()) {
                 authMode = 'editor';
                 localStorage.setItem('flip_auth_mode', 'editor');
@@ -431,6 +450,16 @@
         function enterViewer() {
             authMode = 'viewer';
             localStorage.setItem('flip_auth_mode', 'viewer');
+            renderApp();
+        }
+
+        // Signs out back to the login screen, without touching any in-progress round
+        // (unlike logoutAuth() below, which ends the round). Used from wherever a
+        // "sign out" control is shown.
+        function signOut() {
+            authMode = null;
+            localStorage.removeItem('flip_auth_mode');
+            localStorage.removeItem('flip_admin_token');
             renderApp();
         }
 
@@ -481,9 +510,13 @@
                             START ROUND
                         </button>
                         <p class="text-[10px] text-zinc-500 text-center leading-relaxed">
-                            USER ID: BADZ · Password: FLIP<br>
+                            Scorekeeper: BADZ / FLIP · Admin: BADZADMIN / FLIPADMIN<br>
                             (not case sensitive) · One scorekeeper phone per group
                         </p>
+                        <button onclick="enterViewer()"
+                            class="w-full py-2 text-sm text-zinc-400 hover:text-zinc-200">
+                            Just watching? View only (read-only)
+                        </button>
                     </div>
                 </div>
             </div>`;
@@ -1199,9 +1232,11 @@
 
         function renderApp() {
             const app = document.getElementById('app');
-            
-            // No login — always scorekeeper on this phone
-            authMode = 'editor';
+
+            if (!authMode) {
+                app.innerHTML = renderLogin();
+                return;
+            }
 
             if (state.showEditPicker) {
                 app.innerHTML = renderEditPicker() + renderEditBar();
@@ -1269,6 +1304,10 @@
                                 <div class="text-red-500 text-lg font-semibold tracking-widest mt-1">G.C. • FLIP</div>
                                 <div class="tagline mt-3 text-zinc-400">Weekends are for Flip</div>
                                 <div class="text-zinc-500 text-xs mt-1">18 holes • Coin flip teams</div>
+                                <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-zinc-500">
+                                    <span class="px-2 py-0.5 rounded-full border border-zinc-700 uppercase tracking-wide">${isAdmin() ? 'Admin' : (isEditor() ? 'Scorekeeper' : 'Viewer')}</span>
+                                    <button onclick="signOut()" class="underline hover:text-zinc-300">Sign out</button>
+                                </div>
                             </div>
                         </div>
 
@@ -3716,8 +3755,6 @@
         function initApp() {
             initTailwind();
             loadState();
-            authMode = 'editor';
-            localStorage.setItem('flip_auth_mode', 'editor');
             setupKeyboard();
             renderApp();
             
