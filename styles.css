@@ -360,17 +360,6 @@ body {
     border-radius: 4px;
 }
 
-body.viewer-mode button:not(.viewer-safe),
-body.viewer-mode input,
-body.viewer-mode select {
-    pointer-events: none !important;
-    opacity: 0.55;
-}
-body.viewer-mode .viewer-safe {
-    pointer-events: auto !important;
-    opacity: 1 !important;
-}
-
 /* Theme toggle button (setup screen header) */
 .theme-toggle-btn {
     width: 32px;

@@ -520,3 +520,60 @@ scorecard (including the current-hole highlight), hole-result summary, a full en
 all of it), and the edit picker (both the normal completed-holes list and the pending-result
 notice card, confirmed it correctly stays dark). Toggled to dark mode afterward and spot
 checked the edit picker screen — pixel-identical to the original. No console errors.
+
+---
+
+## Live game sync — Viewers pick which in-progress round to follow
+**Status:** ✅ Done — 2026-08-18
+
+Brian asked whether multiple games could run at once, and whether Viewer should let someone
+pick which live round to follow. Turned out neither worked: round state only ever lived in
+one browser's `localStorage`, and `enterViewer()` just re-rendered *that same device's* local
+state read-only — a friend on their own phone tapping "Viewer" saw nothing related to anyone
+else's round. Multiple simultaneous games technically worked by accident (each device has its
+own local state) but were never visible to each other.
+
+**Built a live-game sync layer**, decided with Brian beforehand: viewer auto-polls every ~10s
+(no manual refresh button), setup gets an optional "Round name" field so concurrent games are
+identifiable in the picker (defaults to course + date if blank), and abandoned live rounds
+auto-drop from the picker after ~4h of inactivity (filtered in the list endpoint, not a Blobs
+TTL feature).
+
+**New Netlify Blobs store `live-games`**, keyed by a client-generated `gameId`
+(`crypto.randomUUID()`, minted at round start and persisted in `state`/localStorage so a
+reload doesn't orphan it), with four new functions mirroring the existing `games` store
+pattern exactly: `update-live-game` (upsert, server stamps `lastUpdated`), `list-live-games`
+(lightweight summaries, filters out anything stale >4h), `get-live-game` (full snapshot),
+`delete-live-game` (retracts the pointer — called the instant a round completes, since it's
+now permanently in `games` instead and should vanish from the picker immediately rather than
+waiting out the 4h window). No admin-token gate on any of these, unlike `delete-game` — a
+device publishing or retracting its own in-progress round isn't a destructive action against
+someone else's record.
+
+**Editor side:** `pushLiveSnapshot()` fires (fire-and-forget, same pattern as
+`saveGameToServer()`) after round start, after `lockFlips()`/`lockWolfTeams()` (so a viewer
+sees teams for the current hole without waiting a full hole), and after every accepted hole.
+Three round-reset paths (`resetRound()`, `startNewRoundFromEnd()`, `logoutAuth()`) needed a
+fix to clear `state.gameId`/`gameName`/`gameStartedAt` — without it, a second round on the
+same device would've silently reused the first round's live-games entry.
+
+**Viewer side:** `enterViewer()` now opens a picker (`renderViewerPicker()`, fetches
+`list-live-games`) instead of rendering local state. Picking a game (`watchLiveGame()`) shows
+`renderViewerWatching()` — current standings, an "if it ended right now" settlement preview,
+and hole-by-hole history, all read from the fetched snapshot — and starts a 10s poll
+(`startViewerPolling()`/`stopViewerPolling()`, cleared on sign-out or leaving the screen). A
+404 mid-watch (round finished or aged out) shows an inline message and stops polling rather
+than erroring. The old CSS-overlay "read-only local state" viewer mode (`.viewer-mode` in
+styles.css) is gone — viewers never touch the editor's local state at all now.
+
+**Tested in a real browser** with two tabs (editor + viewer) against `netlify dev`: started a
+named round as editor, confirmed it appeared correctly in the viewer's picker (name, course,
+hole, players); watched it, confirmed teams-locked and hole-accepted updates arrived via the
+picker's own poll within ~10s with zero manual refresh (checked current standings, settlement
+preview, and hole-by-hole history all updated correctly, in both light and dark mode);
+confirmed the "Back" button returns to a freshly-refetched picker and stops polling; confirmed
+signing out from the watching screen also stops polling; confirmed deleting the live snapshot
+(simulating round completion) makes the round disappear from `list-live-games` immediately and
+the watching viewer's next poll shows "This round has ended or is no longer live." and stops
+polling itself. Also curl-smoke-tested all four new functions directly (create/list/get/delete
+round-trip). No console errors throughout.
