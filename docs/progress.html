@@ -315,14 +315,14 @@
     <p class="sub">
       Turning the single-round, browser-only score tracker into an app where finished rounds
       are saved, listed, and reopened later — with an admin role that can delete them,
-      enforced on the server. Built in eight small, locally-tested milestones.
+      enforced on the server. Built and shipped in eight small, locally-tested milestones.
     </p>
     <div class="progress-block">
       <div class="progress-top">
         <span class="progress-label">Overall progress</span>
-        <span class="progress-count" id="progress-count">7 / 8 milestones</span>
+        <span class="progress-count" id="progress-count">8 / 8 milestones</span>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 87.5%"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 100%"></div></div>
     </div>
   </header>
 
@@ -546,15 +546,29 @@ Real "Save this round" click on end screen &rarr; no regressions</div>
       </div>
     </div>
 
-    <div class="card" data-status="active">
+    <div class="card" data-status="done">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">07</span>
           <span class="card-title">Deploy</span>
         </div>
-        <span class="pill" data-status="active">In progress</span>
+        <span class="pill" data-status="done">Done</span>
       </div>
       <p class="card-goal">Set the <code>ADMIN_TOKEN</code> environment variable on Netlify and ship it for real.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Blocker hit + resolved</div>
+          <p class="card-goal" style="margin-top:0;">The site lived on a Netlify account tier (<code>nf_team_dev</code>) that gates every request behind SSO login by default &mdash; not something the code controlled. Brian made the site public from the dashboard; confirmed working right after.</p>
+        </div>
+        <div class="field">
+          <div class="field-label">Verified against the real production URL</div>
+          <div class="test-line">App loads &middot; ping (Blobs) &middot; save-game &middot; list-games
+get-game &middot; delete-game: no/wrong token &rarr; 401, correct &rarr; 200
+Login screen confirmed in a real browser at the live URL
+All test records cleaned up from production afterward</div>
+        </div>
+        <div class="shipped">Live &rarr; <a href="https://badz-flip-dev.netlify.app/flip_baddadz_simple.html" target="_blank" rel="noopener">badz-flip-dev.netlify.app</a></div>
+      </div>
     </div>
 
   </div>

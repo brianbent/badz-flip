@@ -206,4 +206,35 @@ no new gaps found here.
 ---
 
 ## Milestone 7 — Deploy
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What happened**
+- Set `ADMIN_TOKEN` on the Netlify site (`netlify env:set`, all contexts) to match the local
+  `.env` value
+- `npx netlify deploy --prod` — bundled and shipped all 5 functions + the static app in ~10s
+
+**Blocker hit + resolved:** the site (`badz-flip-dev`, created in Milestone 1 for local Blobs
+testing) lived on a Netlify account plan tagged `nf_team_dev` with
+`account_sso_login_context: "all"` — every request, including the static HTML itself,
+redirected through a Netlify login page. This wasn't a setting my code touched; it's a
+built-in restriction of that account tier, not a per-site API toggle. Brian made the site
+public himself from the Netlify dashboard; confirmed working immediately after (one transient
+401 on the very next request was edge-cache propagation lag, resolved on retry).
+
+**Decisions made with Brian along the way**
+- Deploy target: promote `badz-flip-dev` (the throwaway site from Milestone 1) to production,
+  rather than touching whatever site currently hosts the original live page
+- Deploy mechanism: manual `netlify deploy --prod` per change, not continuous deploy from GitHub
+
+**Tested against the real production URL** (not local `netlify dev`):
+- Static app loads (`200`)
+- `ping` → Blobs read/write works in production
+- `save-game` → `200`, returns an id
+- `list-games` → shows the saved record
+- `get-game` → full record (after the one transient redirect resolved on retry)
+- `delete-game`: no token → `401`; wrong token → `401`; correct token → `200`, confirmed
+  gone via a follow-up `get-game` → `404`
+- Login screen confirmed rendering correctly in a real browser at the production URL
+- All test records cleaned up from the production `games` Blobs store afterward
+
+**Live URL:** https://badz-flip-dev.netlify.app/flip_baddadz_simple.html
