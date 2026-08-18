@@ -255,3 +255,25 @@ redirect rule needed.
 `/flip_baddadz_simple.html` path → `404` (expected, file no longer exists there).
 
 **Live URL is now:** https://badz-flip-dev.netlify.app/
+
+---
+
+## Post-launch — link preview image (Open Graph)
+**Status:** ✅ Done — 2026-08-18
+
+Brian asked how to get a preview image to show when sharing the app's link (iMessage,
+Slack, etc). Added standard Open Graph + Twitter Card meta tags to `index.html`'s `<head>`,
+plus a real 1200x630 `og-image.png` at the repo root matching the app's brand (dark
+background, red/blue flip-coin motif, wordmark) for `og:image` to point at.
+
+**How the image was made:** rendered via an HTML5 Canvas (pixel-perfect at exactly 1200x630,
+avoiding the unreliable scaling of screenshotting a live page), exported with
+`canvas.toDataURL()`, pulled out of the browser via a real download link (the automation
+tool's direct text-return path blocks base64 payloads) rather than a screenshot crop.
+
+**Tested locally:** `/` returns the new meta tags with `og:image` as an absolute URL
+(required — relative paths don't resolve for a crawler with no browser context);
+`/og-image.png` returns `200` with `content-type: image/png`, confirmed 1200x630 via `sips`.
+
+**Note:** `og:url`/`og:image` are hardcoded to `https://badz-flip-dev.netlify.app/` — if the
+site ever moves to a different domain, these need updating too, not just the DNS/redeploy.
