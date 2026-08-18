@@ -5,5 +5,8 @@
   "description": "BadDadz Flip - golf betting/scoring app, static HTML + Netlify Functions",
   "devDependencies": {
     "netlify-cli": "^27.1.2"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13"
   }
 }

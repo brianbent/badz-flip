@@ -1,0 +1,83 @@
+# Build log — saved games + admin/user roles
+
+Plan: see the approved plan for the full milestone list and rationale. This file
+is the running record of what actually happened at each step: what changed,
+how it was tested, and what's next. A visual version of this same log is kept
+in sync as a published Artifact (link posted in chat after each update).
+
+---
+
+## Milestone 0 — Git + local tooling bootstrap
+**Status:** ✅ Done — 2026-08-18
+
+**What changed**
+- `git init`, default branch renamed to `main`
+- `.gitignore` — `node_modules/`, `.env`, `.netlify/`, `deno.lock`, `.claude/`
+- `package.json` / `package-lock.json` — added `netlify-cli` as a pinned dev dependency
+- `netlify.toml` — `publish = "."`, `functions = "netlify/functions"`
+- `netlify/functions/` — created, empty (first function lands in Milestone 1)
+
+**Tested**
+- `npx netlify dev` → served `flip_baddadz_simple.html` unchanged at `localhost:8888`
+  (`curl -o /dev/null -w "%{http_code}" http://localhost:8888/flip_baddadz_simple.html` → `200`)
+- Root `/` returns 404 — expected, no `index.html` exists; not part of this plan
+
+**Shipped**
+- Committed as `feat: initialize git repo and Netlify CLI tooling`
+- Remote added: `git@github.com:brianbent/badz-flip.git`
+- Pushed, `main` tracking `origin/main`
+
+---
+
+## Milestone 1 — Hello-world Function + Blobs check
+**Status:** ✅ Done — 2026-08-18
+
+**What changed**
+- `npm install @netlify/blobs`
+- `netlify/functions/ping.js` — writes `{hello, ts}` to a `debug` Blobs store, reads it back
+
+**Blocker hit + resolved:** local Blobs emulation needs this folder linked to a real Netlify
+account/site (it's not fully offline) — the CLI wasn't logged in yet. Brian ran
+`netlify login` and I created a new site, `badz-flip-dev` (https://badz-flip-dev.netlify.app),
+separate from whatever's currently live, and linked this folder to it.
+
+**Important finding:** Netlify Functions has two formats — the old `exports.handler = async () => {}`
+style ("Lambda compatibility mode") and the modern "V2" style
+(`export default async (req) => new Response(...)`). Netlify Blobs' site/token context is
+**only auto-injected into V2 functions**, both locally and in production — V1 functions throw
+`MissingBlobsEnvironmentError`. This is intentional (confirmed in netlify-cli's own source
+comments), not a bug. **All functions going forward use the V2 format.**
+
+**Tested**
+- `curl localhost:8888/.netlify/functions/ping` twice → `200` both times, `ts` differs,
+  `readBack` matches `wrote` — confirms write-then-read against Blobs works locally
+
+---
+
+## Milestone 2 — Data model + `save-game`
+**Status:** ⏳ Not started
+
+---
+
+## Milestone 3 — `list-games` / `get-game`
+**Status:** ⏳ Not started
+
+---
+
+## Milestone 4 — `delete-game` with server-side admin check
+**Status:** ⏳ Not started
+
+---
+
+## Milestone 5 — Reconnect real login, add admin role
+**Status:** ⏳ Not started
+
+---
+
+## Milestone 6 — Wire `save-game` in + saved-games list screen
+**Status:** ⏳ Not started
+
+---
+
+## Milestone 7 — Deploy
+**Status:** ⏳ Not started

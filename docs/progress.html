@@ -1,0 +1,464 @@
+<title>BadDadz Flip — Build Progress</title>
+<style>
+  :root {
+    --bg: #f3f5f2;
+    --surface: #ffffff;
+    --surface-2: #eaeee9;
+    --border: #d7ddd4;
+    --ink: #16201b;
+    --ink-dim: #56655c;
+    --ink-faint: #8a978e;
+    --accent: #166534;
+    --accent-strong: #0f4d27;
+    --accent-wash: #e3efe5;
+    --gold: #a3701a;
+    --gold-wash: #f6ecd8;
+    --red: #b0281f;
+    --red-wash: #f7e6e4;
+    --blue: #1d4ed8;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f0d;
+      --surface: #121815;
+      --surface-2: #171f1b;
+      --border: #263029;
+      --ink: #eef2ee;
+      --ink-dim: #9fb0a8;
+      --ink-faint: #64756c;
+      --accent: #3fae63;
+      --accent-strong: #6fd18e;
+      --accent-wash: #16301f;
+      --gold: #d9a441;
+      --gold-wash: #34290f;
+      --red: #e0645a;
+      --red-wash: #331917;
+      --blue: #6fa2f2;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f0d;
+    --surface: #121815;
+    --surface-2: #171f1b;
+    --border: #263029;
+    --ink: #eef2ee;
+    --ink-dim: #9fb0a8;
+    --ink-faint: #64756c;
+    --accent: #3fae63;
+    --accent-strong: #6fd18e;
+    --accent-wash: #16301f;
+    --gold: #d9a441;
+    --gold-wash: #34290f;
+    --red: #e0645a;
+    --red-wash: #331917;
+    --blue: #6fa2f2;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f5f2;
+    --surface: #ffffff;
+    --surface-2: #eaeee9;
+    --border: #d7ddd4;
+    --ink: #16201b;
+    --ink-dim: #56655c;
+    --ink-faint: #8a978e;
+    --accent: #166534;
+    --accent-strong: #0f4d27;
+    --accent-wash: #e3efe5;
+    --gold: #a3701a;
+    --gold-wash: #f6ecd8;
+    --red: #b0281f;
+    --red-wash: #f7e6e4;
+    --blue: #1d4ed8;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+
+  header.page {
+    margin-bottom: 2rem;
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h1 {
+    font-family: var(--sans);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    margin: 0.4rem 0 0.35rem;
+    text-wrap: balance;
+  }
+  .sub {
+    color: var(--ink-dim);
+    font-size: 0.98rem;
+    max-width: 60ch;
+    line-height: 1.5;
+  }
+
+  .progress-block {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+  }
+  .progress-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+  }
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    font-weight: 600;
+  }
+  .progress-count {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .timeline {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem 1.25rem;
+  }
+  .card[data-status="done"] { border-left: 3px solid var(--accent); }
+  .card[data-status="active"] { border-left: 3px solid var(--gold); }
+  .card[data-status="planned"] { border-left: 3px solid var(--border); }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .card-num {
+    font-family: var(--mono);
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+  }
+  .pill {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill[data-status="done"] { background: var(--accent-wash); color: var(--accent-strong); }
+  .pill[data-status="active"] { background: var(--gold-wash); color: var(--gold); }
+  .pill[data-status="planned"] { background: var(--surface-2); color: var(--ink-faint); }
+
+  .card-goal {
+    margin: 0.55rem 0 0;
+    color: var(--ink-dim);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    max-width: 62ch;
+  }
+
+  .card-body {
+    margin-top: 0.9rem;
+    display: none;
+  }
+  .card[data-status="done"] .card-body,
+  .card[data-status="active"] .card-body {
+    display: block;
+  }
+
+  .field {
+    margin-top: 0.75rem;
+  }
+  .field:first-child { margin-top: 0; }
+  .field-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.35rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+  }
+  .test-line {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    color: var(--ink-dim);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .test-line .ok { color: var(--accent-strong); font-weight: 700; }
+  .shipped {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--ink-dim);
+  }
+  .shipped a {
+    color: var(--blue);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .shipped a:hover { text-decoration: underline; }
+
+  footer.page {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  footer.page a { color: var(--ink-dim); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill { transition: none; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <div class="eyebrow">BadDadz Flip · build log</div>
+    <h1>Saved games + admin/user roles</h1>
+    <p class="sub">
+      Turning the single-round, browser-only score tracker into an app where finished rounds
+      are saved, listed, and reopened later — with an admin role that can delete them,
+      enforced on the server. Built in eight small, locally-tested milestones.
+    </p>
+    <div class="progress-block">
+      <div class="progress-top">
+        <span class="progress-label">Overall progress</span>
+        <span class="progress-count" id="progress-count">2 / 8 milestones</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 25%"></div></div>
+    </div>
+  </header>
+
+  <div class="timeline" id="timeline">
+
+    <div class="card" data-status="done">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">00</span>
+          <span class="card-title">Git + local tooling bootstrap</span>
+        </div>
+        <span class="pill" data-status="done">Done</span>
+      </div>
+      <p class="card-goal">Get a real git history going and prove Netlify's local dev server can run the existing static app before any backend code exists.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Files touched</div>
+          <div class="chips">
+            <span class="chip">.gitignore</span>
+            <span class="chip">package.json</span>
+            <span class="chip">netlify.toml</span>
+            <span class="chip">netlify/functions/</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Tested</div>
+          <div class="test-line">$ npx netlify dev
+$ curl -o /dev/null -w "%{http_code}" localhost:8888/flip_baddadz_simple.html
+<span class="ok">200</span> — app served unchanged</div>
+        </div>
+        <div class="shipped">Shipped → <a href="https://github.com/brianbent/badz-flip/commit/bd5c11b" target="_blank" rel="noopener">bd5c11b · main</a></div>
+      </div>
+    </div>
+
+    <div class="card" data-status="done">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">01</span>
+          <span class="card-title">Hello-world Function + Blobs check</span>
+        </div>
+        <span class="pill" data-status="done">Done</span>
+      </div>
+      <p class="card-goal">Prove Netlify Functions and Netlify Blobs work locally — read/write a throwaway value — before any real game data is involved.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Files touched</div>
+          <div class="chips">
+            <span class="chip">netlify/functions/ping.js</span>
+            <span class="chip">package.json</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Finding</div>
+          <p class="card-goal" style="margin-top:0;">Blobs context is only auto-injected into the modern "V2" function format (<code>export default async (req) =&gt; new Response(...)</code>) &mdash; the older <code>exports.handler</code> style throws <code>MissingBlobsEnvironmentError</code>, in both local dev and production. All functions from here on use V2.</p>
+        </div>
+        <div class="field">
+          <div class="field-label">Tested</div>
+          <div class="test-line">$ curl localhost:8888/.netlify/functions/ping
+<span class="ok">200</span> {"wrote":{"ts":1755...61},"readBack":{"ts":1755...61}}
+$ curl localhost:8888/.netlify/functions/ping   (again)
+<span class="ok">200</span> ts differs, readBack matches wrote &mdash; write/read confirmed</div>
+        </div>
+        <div class="shipped">Linked to Netlify site &rarr; <a href="https://badz-flip-dev.netlify.app" target="_blank" rel="noopener">badz-flip-dev.netlify.app</a></div>
+      </div>
+    </div>
+
+    <div class="card" data-status="active">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">02</span>
+          <span class="card-title">Data model + <code>save-game</code></span>
+        </div>
+        <span class="pill" data-status="active">In progress</span>
+      </div>
+      <p class="card-goal">Define what a saved game record looks like and add the function that writes one to the <code>games</code> Blobs store.</p>
+    </div>
+
+    <div class="card" data-status="planned">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">03</span>
+          <span class="card-title"><code>list-games</code> / <code>get-game</code></span>
+        </div>
+        <span class="pill" data-status="planned">Planned</span>
+      </div>
+      <p class="card-goal">Enumerate saved games for a list view, and fetch one in full for a detail/scorecard view.</p>
+    </div>
+
+    <div class="card" data-status="planned">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">04</span>
+          <span class="card-title"><code>delete-game</code> with server-side admin check</span>
+        </div>
+        <span class="pill" data-status="planned">Planned</span>
+      </div>
+      <p class="card-goal">The one function where the server, not just the UI, enforces permission — an admin token checked against an environment variable.</p>
+    </div>
+
+    <div class="card" data-status="planned">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">05</span>
+          <span class="card-title">Reconnect real login, add admin role</span>
+        </div>
+        <span class="pill" data-status="planned">Planned</span>
+      </div>
+      <p class="card-goal">The existing login screen has been dead code since day one. Wire it back up and layer admin on top of editor/viewer.</p>
+    </div>
+
+    <div class="card" data-status="planned">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">06</span>
+          <span class="card-title">Wire <code>save-game</code> in + saved-games list screen</span>
+        </div>
+        <span class="pill" data-status="planned">Planned</span>
+      </div>
+      <p class="card-goal">Auto-save on round completion, plus a new "Past rounds" screen with admin-only delete buttons.</p>
+    </div>
+
+    <div class="card" data-status="planned">
+      <div class="card-head">
+        <div class="card-title-row">
+          <span class="card-num">07</span>
+          <span class="card-title">Deploy</span>
+        </div>
+        <span class="pill" data-status="planned">Planned</span>
+      </div>
+      <p class="card-goal">Set the <code>ADMIN_TOKEN</code> environment variable on Netlify and ship it for real.</p>
+    </div>
+
+  </div>
+
+  <footer class="page">
+    <span>Updated after each milestone lands.</span>
+    <a href="https://github.com/brianbent/badz-flip" target="_blank" rel="noopener">github.com/brianbent/badz-flip</a>
+  </footer>
+</div>
