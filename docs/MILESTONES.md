@@ -165,7 +165,43 @@ proof the request came through the admin login flow (Milestone 5 wires that up c
 ---
 
 ## Milestone 6 — Wire `save-game` in + saved-games list screen
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What changed** (`flip_baddadz_simple.html` only)
+- `buildGameRecordFromState()` / `saveGameToServer()` — builds the save-game payload from
+  the live `state` (reusing the existing `computeSettlements()`) and POSTs it; fire-and-forget,
+  never blocks gameplay if the network call fails
+- Auto-save hook in `acceptHoleResult()`: fires `saveGameToServer()` right after
+  `state.roundComplete` becomes `true`. Known, accepted limitation: editing and re-locking a
+  completed round's last hole fires this again, creating a second saved record rather than
+  overwriting — not worth the extra bookkeeping at this app's scale
+- Manual "Save this round" button on `renderEndScreen()` (same helper) as a fallback if the
+  automatic save fails
+- New `state.showSavedGames` (+ `savedGamesList`/`savedGamesError`/`savedGameDetail`) and a
+  matching `renderApp()` branch, alongside the existing `showEditPicker`/`showScorecard` pattern
+- `renderSavedGames()` (list, fetches `list-games`) and `renderSavedGameDetail()` (fetches
+  `get-game`, reuses the same standings/settlement layout as the live end screen) —
+  admin-only delete buttons in both, calling `deleteSavedGame()`
+- "Past rounds" entry point button added to `renderSetup()`
+
+**Found while testing:** `renderLogin()`'s viewer path was already covered in Milestone 5;
+no new gaps found here.
+
+**Tested in a real browser** via `netlify dev` + Claude in Chrome:
+- Simulated a completed round and called `saveGameToServer()` directly (same function the
+  real hole-completion hook calls) → toast "Round saved to Past Rounds.", confirmed via
+  `list-games`
+- Opened "Past rounds" as admin → list showed correct standings/course/date; opened detail →
+  standings + settlement rendered correctly (verified against `computeSettlements()` output),
+  "Delete this round" button present
+- Deleted from both the detail view and the list view (via `window.confirm` stub, since real
+  `confirm()` dialogs block browser automation) → both removed the record, confirmed gone via
+  `list-games`
+- Logged in as editor (not admin) → "Past rounds" list showed the same round with **no delete
+  button**; confirmed `localStorage['flip_admin_token']` is `null` for non-admin roles, so even
+  a manual call would be rejected server-side (defense in depth, not just a hidden button)
+- Clicked the real "Save this round" button on the actual end screen (not a console call) →
+  worked identically, no regressions to the existing standings/settlement/scorecard UI
 
 ---
 

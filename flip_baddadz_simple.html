@@ -353,7 +353,11 @@
             holeScores: {},
             pendingHoleResult: null,
             showScorecard: false,
-            showEditPicker: false
+            showEditPicker: false,
+            showSavedGames: false,
+            savedGamesList: null, // null = not loaded yet; [] = loaded, empty
+            savedGamesError: null,
+            savedGameDetail: null // { loading, data|error }
         };
 
 
@@ -1247,7 +1251,12 @@
                 app.innerHTML = renderLiveScorecard() + renderEditBar();
                 return;
             }
-            
+
+            if (state.showSavedGames) {
+                app.innerHTML = renderSavedGames() + renderEditBar();
+                return;
+            }
+
             if (!state.setupComplete) {
                 app.innerHTML = renderSetup();
                 attachSetupListeners();
@@ -1451,6 +1460,9 @@
                             
                             <p class="text-center text-[10px] text-zinc-500 mt-6">15 flip holes + 3 wolf holes • Venmo settle at the end</p>
                             <button type="button" onclick="toggleScorecard()" class="mt-4 w-full py-2 text-xs text-emerald-400 border border-zinc-700 rounded-xl">View live scorecard</button>
+                            <button type="button" onclick="openSavedGames()" class="mt-2 w-full py-2 text-xs text-zinc-300 border border-zinc-700 rounded-xl">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Past rounds
+                            </button>
                         </div>
                         
                         <div class="mt-6 text-center">
@@ -3184,6 +3196,16 @@
             saveState();
             renderApp();
             showToast('Hole ' + pending.hole + ' locked in. Standings updated.');
+
+            // Auto-save to the server the moment the round completes. Fire-and-forget --
+            // there's also a manual "Save this round" button on the end screen as a
+            // fallback if this fails (offline, etc). Note: if a completed round's last
+            // hole is later edited and re-locked, this fires again and creates a second
+            // saved record rather than overwriting the first -- acceptable for this app's
+            // scale, not worth the extra bookkeeping to dedupe.
+            if (state.roundComplete) {
+                saveGameToServer();
+            }
         }
 
         function editHoleResult() {
@@ -3372,7 +3394,11 @@
                                         class="mt-4 w-full py-3 rounded-2xl border border-zinc-600 text-emerald-400 text-sm font-medium">
                                     View full scorecard
                                 </button>
-                                <button onclick="startNewRoundFromEnd()" 
+                                <button onclick="saveGameToServer()"
+                                        class="mt-2 w-full py-3 rounded-2xl border border-zinc-600 text-zinc-300 text-sm font-medium">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Save this round
+                                </button>
+                                <button onclick="startNewRoundFromEnd()"
                                         class="mt-auto pt-4 text-sm text-red-400 hover:text-red-300 flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-redo"></i>
                                     <span>START A NEW ROUND</span>
@@ -3551,6 +3577,235 @@
                     </div>
                 </div>
             `;
+        }
+
+        // ---- Saved games (Netlify Functions + Blobs) ----
+        // Builds the payload for save-game.mjs out of the current round. Deliberately just
+        // the fields the end screen already shows -- see docs/MILESTONES.md Milestone 2.
+        function buildGameRecordFromState() {
+            const sorted = [...state.players].sort((a, b) => (b.total || 0) - (a.total || 0));
+            return {
+                course: state.course,
+                totalHoles: getTotalHoles(),
+                baseBet: state.baseBet,
+                players: state.players.map(p => ({ id: p.id, name: p.name, total: p.total || 0, parDelta: p.parDelta || 0 })),
+                holeHistory: state.holeHistory,
+                settlements: computeSettlements(sorted),
+            };
+        }
+
+        // Fire-and-forget save to the server. Never blocks gameplay -- if it fails (offline,
+        // server hiccup), the round's data is still safe in localStorage and the player can
+        // retry with the "Save this round" button on the end screen.
+        async function saveGameToServer() {
+            try {
+                const res = await fetch('/.netlify/functions/save-game', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(buildGameRecordFromState()),
+                });
+                if (!res.ok) throw new Error('save-game returned ' + res.status);
+                const data = await res.json();
+                showToast('Round saved to Past Rounds.');
+                return data.id;
+            } catch (err) {
+                console.error('Failed to save round', err);
+                showToast('Could not save round automatically — try "Save this round" below.');
+                return null;
+            }
+        }
+
+        // Opens the "Past rounds" screen and kicks off the list fetch. The render happens
+        // twice by design: once immediately (showing a loading state) and again once the
+        // fetch resolves -- this file has no other async-rendering pattern, so we keep it
+        // simple rather than introducing one just for this screen.
+        function openSavedGames() {
+            state.showSavedGames = true;
+            state.savedGamesList = null;
+            state.savedGamesError = null;
+            state.savedGameDetail = null;
+            renderApp();
+            fetch('/.netlify/functions/list-games')
+                .then(res => res.json())
+                .then(data => {
+                    state.savedGamesList = data;
+                    if (state.showSavedGames) renderApp();
+                })
+                .catch(() => {
+                    state.savedGamesError = 'Could not load saved rounds.';
+                    if (state.showSavedGames) renderApp();
+                });
+        }
+
+        function closeSavedGames() {
+            state.showSavedGames = false;
+            state.savedGameDetail = null;
+            renderApp();
+        }
+
+        function openSavedGameDetail(id) {
+            state.savedGameDetail = { loading: true, id };
+            renderApp();
+            fetch('/.netlify/functions/get-game?id=' + encodeURIComponent(id))
+                .then(res => res.json().then(data => ({ ok: res.ok, data })))
+                .then(({ ok, data }) => {
+                    state.savedGameDetail = ok ? { loading: false, data } : { loading: false, error: true };
+                    if (state.showSavedGames) renderApp();
+                })
+                .catch(() => {
+                    state.savedGameDetail = { loading: false, error: true };
+                    if (state.showSavedGames) renderApp();
+                });
+        }
+
+        function closeSavedGameDetail() {
+            state.savedGameDetail = null;
+            renderApp();
+        }
+
+        // The server independently checks this token (delete-game.mjs) -- even if a
+        // non-admin calls this function directly from devtools, the request still gets
+        // rejected server-side. The UI-level isAdmin() check just keeps the button hidden.
+        function deleteSavedGame(id) {
+            if (!confirm('Delete this saved round? This cannot be undone.')) return;
+            const token = localStorage.getItem('flip_admin_token') || '';
+            fetch('/.netlify/functions/delete-game', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+                body: JSON.stringify({ id }),
+            })
+                .then(res => res.json().then(data => ({ ok: res.ok, data })))
+                .then(({ ok, data }) => {
+                    if (!ok) {
+                        alert(data.error || 'Delete failed.');
+                        return;
+                    }
+                    if (Array.isArray(state.savedGamesList)) {
+                        state.savedGamesList = state.savedGamesList.filter(g => g.id !== id);
+                    }
+                    if (state.savedGameDetail && state.savedGameDetail.data && state.savedGameDetail.data.id === id) {
+                        state.savedGameDetail = null;
+                    }
+                    renderApp();
+                    showToast('Round deleted.');
+                })
+                .catch(() => alert('Delete failed — network error.'));
+        }
+
+        function renderSavedGames() {
+            if (state.savedGameDetail) return renderSavedGameDetail();
+
+            const list = state.savedGamesList;
+            return `
+            <div class="min-h-screen bg-zinc-950 pb-28">
+                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-xl text-white">Past rounds</div>
+                        <div class="text-[10px] text-zinc-500">Saved rounds from this group</div>
+                    </div>
+                    <button onclick="closeSavedGames()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
+                </div>
+                <div class="max-w-lg mx-auto p-4 space-y-3">
+                    ${list === null
+                        ? `<div class="text-sm text-zinc-500 py-8 text-center">Loading…</div>`
+                        : state.savedGamesError
+                        ? `<div class="text-sm text-red-400 py-8 text-center">${state.savedGamesError}</div>`
+                        : list.length === 0
+                        ? `<div class="text-sm text-zinc-500 py-8 text-center">No saved rounds yet. Finish a round to see it here.</div>`
+                        : list.map(g => {
+                            const dateStr = new Date(g.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                            const courseLabel = (COURSES[g.course] || COURSES.dye).name.split('(')[0].trim();
+                            const standings = [...g.players]
+                                .sort((a, b) => (b.total || 0) - (a.total || 0))
+                                .map(p => (p.name || '?').split(' ')[0] + ' ' + ((p.total || 0) > 0 ? '+' : '') + '$' + (p.total || 0))
+                                .join(' · ');
+                            return `
+                            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                                <button type="button" onclick="openSavedGameDetail('${g.id}')" class="w-full text-left">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="font-semibold text-white truncate">${g.displayName}</div>
+                                        <div class="text-[11px] text-zinc-500 shrink-0">${dateStr}</div>
+                                    </div>
+                                    <div class="text-[11px] text-zinc-500 mt-1">${courseLabel} · ${g.totalHoles} holes</div>
+                                    <div class="text-[11px] text-zinc-400 mt-1">${standings}</div>
+                                </button>
+                                ${isAdmin() ? `
+                                <button type="button" onclick="deleteSavedGame('${g.id}')" class="mt-3 text-xs text-red-400 hover:text-red-300">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>` : ''}
+                            </div>`;
+                        }).join('')
+                    }
+                </div>
+            </div>`;
+        }
+
+        function renderSavedGameDetail() {
+            const d = state.savedGameDetail;
+            if (d.loading) {
+                return `
+                <div class="min-h-screen bg-zinc-950 flex items-center justify-center">
+                    <div class="text-sm text-zinc-500">Loading…</div>
+                </div>`;
+            }
+            if (d.error || !d.data) {
+                return `
+                <div class="min-h-screen bg-zinc-950 p-4">
+                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
+                    <div class="text-sm text-red-400 mt-8 text-center">Could not load this round.</div>
+                </div>`;
+            }
+
+            const g = d.data;
+            const players = [...g.players].sort((a, b) => (b.total || 0) - (a.total || 0));
+            const courseLabel = (COURSES[g.course] || COURSES.dye).name;
+            const dateStr = new Date(g.savedAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+
+            return `
+            <div class="min-h-screen bg-zinc-950 pb-28">
+                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-xl text-white">${g.displayName}</div>
+                        <div class="text-[10px] text-zinc-500">${courseLabel} · ${dateStr}</div>
+                    </div>
+                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
+                </div>
+                <div class="max-w-lg mx-auto p-4 space-y-6">
+                    <div>
+                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold mb-2">Final standings</div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                            ${players.map((p, idx) => {
+                                const t = p.total || 0;
+                                const cls = t > 0 ? 'money-positive' : (t < 0 ? 'money-negative' : 'text-zinc-400');
+                                const sign = t > 0 ? '+' : '';
+                                return `
+                                <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 last:border-0">
+                                    <div class="flex items-center gap-3">
+                                        <div class="text-xs text-zinc-500 w-5">${idx + 1}</div>
+                                        <div class="font-semibold">${p.name}</div>
+                                    </div>
+                                    <div class="font-display text-xl ${cls}">${sign}$${t}</div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                    ${g.settlements && g.settlements.length ? `
+                    <div>
+                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold mb-2">Settlement</div>
+                        <div class="space-y-2">
+                            ${g.settlements.map(pay => `
+                                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between">
+                                    <div><span class="font-semibold">${pay.from}</span><span class="text-zinc-400 mx-2">&rarr;</span><span class="font-semibold">${pay.to}</span></div>
+                                    <div class="font-display text-lg text-red-400">$${pay.amount}</div>
+                                </div>`).join('')}
+                        </div>
+                    </div>` : `<div class="text-sm text-zinc-500 text-center py-2">All square — no payments needed.</div>`}
+                    ${isAdmin() ? `
+                    <button type="button" onclick="deleteSavedGame('${g.id}')" class="w-full py-3 rounded-2xl border border-red-800 text-red-400 text-sm font-semibold">
+                        <i class="fa-solid fa-trash"></i> Delete this round
+                    </button>` : ''}
+                </div>
+            </div>`;
         }
 
         function computeSettlements(playersSorted) {

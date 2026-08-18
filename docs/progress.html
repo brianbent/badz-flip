@@ -320,9 +320,9 @@
     <div class="progress-block">
       <div class="progress-top">
         <span class="progress-label">Overall progress</span>
-        <span class="progress-count" id="progress-count">6 / 8 milestones</span>
+        <span class="progress-count" id="progress-count">7 / 8 milestones</span>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 75%"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 87.5%"></div></div>
     </div>
   </header>
 
@@ -514,24 +514,45 @@ Full round start (4 players) &rarr; game screen unchanged, no regressions</div>
       </div>
     </div>
 
-    <div class="card" data-status="active">
+    <div class="card" data-status="done">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">06</span>
           <span class="card-title">Wire <code>save-game</code> in + saved-games list screen</span>
         </div>
-        <span class="pill" data-status="active">In progress</span>
+        <span class="pill" data-status="done">Done</span>
       </div>
       <p class="card-goal">Auto-save on round completion, plus a new "Past rounds" screen with admin-only delete buttons.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Files touched</div>
+          <div class="chips">
+            <span class="chip">flip_baddadz_simple.html</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">New screens</div>
+          <p class="card-goal" style="margin-top:0;">"Past rounds" list + detail view, reusing the live end screen's standings/settlement layout. Auto-saves when a round completes, plus a manual "Save this round" fallback button.</p>
+        </div>
+        <div class="field">
+          <div class="field-label">Tested in a real browser</div>
+          <div class="test-line">Simulated round &rarr; auto-save fires &rarr; appears in Past Rounds
+Detail view standings/settlement match computeSettlements()
+Admin: delete from list AND detail view &rarr; gone from server
+Editor: no delete button shown, no admin token in localStorage
+  (server would reject it too, not just hidden)
+Real "Save this round" click on end screen &rarr; no regressions</div>
+        </div>
+      </div>
     </div>
 
-    <div class="card" data-status="planned">
+    <div class="card" data-status="active">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">07</span>
           <span class="card-title">Deploy</span>
         </div>
-        <span class="pill" data-status="planned">Planned</span>
+        <span class="pill" data-status="active">In progress</span>
       </div>
       <p class="card-goal">Set the <code>ADMIN_TOKEN</code> environment variable on Netlify and ship it for real.</p>
     </div>
