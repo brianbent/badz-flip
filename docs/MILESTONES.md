@@ -61,7 +61,27 @@ the `.mjs` extension.**
 ---
 
 ## Milestone 2 — Data model + `save-game`
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What changed**
+- `netlify/functions/save-game.mjs` — `POST`, validates `players` is a non-empty array,
+  generates `id` (date + random suffix, e.g. `20260818-2edf305c`) and `savedAt` server-side
+  (never trusts the client for those), writes the record as JSON to the `games` Blobs store
+
+**Data model** (one blob per game, keyed by `id`):
+```
+{ id, savedAt, displayName, course, totalHoles, baseBet, players, holeHistory, settlements }
+```
+Deliberately just today's end-of-round `state`, trimmed to what `renderEndScreen()` already
+shows — no new concepts. `settlements` will be precomputed client-side via the existing
+`computeSettlements()` before saving (wired up in Milestone 6).
+
+**Tested**
+- POST a realistic 4-player round → `200 {"id": "20260818-2edf305c"}`
+- Inspected the local Blobs sandbox file directly (`.netlify/blobs-serve/entries/.../site:games/<id>`)
+  → stored JSON matches exactly what was sent, plus the generated `id`/`savedAt`/`displayName`
+- Empty `players: []` → `400`, missing `players` key → `400`, `GET` instead of `POST` → `405`,
+  malformed JSON body → `400` — all four validation guards confirmed working
 
 ---
 

@@ -320,9 +320,9 @@
     <div class="progress-block">
       <div class="progress-top">
         <span class="progress-label">Overall progress</span>
-        <span class="progress-count" id="progress-count">2 / 8 milestones</span>
+        <span class="progress-count" id="progress-count">3 / 8 milestones</span>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 25%"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 37.5%"></div></div>
     </div>
   </header>
 
@@ -389,24 +389,47 @@ $ curl localhost:8888/.netlify/functions/ping   (again)
       </div>
     </div>
 
-    <div class="card" data-status="active">
+    <div class="card" data-status="done">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">02</span>
           <span class="card-title">Data model + <code>save-game</code></span>
         </div>
-        <span class="pill" data-status="active">In progress</span>
+        <span class="pill" data-status="done">Done</span>
       </div>
       <p class="card-goal">Define what a saved game record looks like and add the function that writes one to the <code>games</code> Blobs store.</p>
+      <div class="card-body">
+        <div class="field">
+          <div class="field-label">Files touched</div>
+          <div class="chips">
+            <span class="chip">netlify/functions/save-game.mjs</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Record shape</div>
+          <div class="test-line">{ id, savedAt, displayName, course, totalHoles,
+  baseBet, players, holeHistory, settlements }</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Tested</div>
+          <div class="test-line">$ curl -X POST .../save-game -d '{"players":[...]}'
+<span class="ok">200</span> {"id":"20260818-2edf305c"}
+$ cat .netlify/blobs-serve/.../site:games/20260818-2edf305c
+stored record matches exactly what was sent
+
+empty players[] &rarr; <span class="ok">400</span> &middot; missing players &rarr; <span class="ok">400</span>
+GET instead of POST &rarr; <span class="ok">405</span> &middot; malformed JSON &rarr; <span class="ok">400</span></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card" data-status="planned">
+    <div class="card" data-status="active">
       <div class="card-head">
         <div class="card-title-row">
           <span class="card-num">03</span>
           <span class="card-title"><code>list-games</code> / <code>get-game</code></span>
         </div>
-        <span class="pill" data-status="planned">Planned</span>
+        <span class="pill" data-status="active">In progress</span>
       </div>
       <p class="card-goal">Enumerate saved games for a list view, and fetch one in full for a detail/scorecard view.</p>
     </div>
