@@ -484,3 +484,39 @@ login screen, then logged in as admin — Past Rounds now correctly loads in lig
 immediately (not dark). Clicked the toggle → switches to dark correctly. Opened a round's
 detail view in both themes → both readable and correct. Deleted a round successfully in
 light mode. No console errors.
+
+---
+
+## Post-launch — finish the theming pass (all screens now support light/dark)
+**Status:** ✅ Done — 2026-08-18
+
+Finished converting the remaining screens that were deliberately deferred in the original
+toggle work: `renderEditPicker`, `renderLiveScorecard`, `renderHoleResultSummary`,
+`renderEndScreen`, and `showRulesModal`. Also caught and fixed `showToast()` (the small
+transient notification used everywhere), which was hardcoded dark too.
+
+**Scope was clean** compared to the flip/wolf sections — only two spots needed the
+"deliberately-dark, don't tokenize" treatment: the amber "result not accepted yet" notice
+card in the edit picker, and the current-hole row highlight in the live scorecard table
+(`bg-amber-950/40`, changed to `bg-amber-500/15` so it reads as a subtle warm highlight in
+both themes rather than a dark smudge on a light table). Everything else in these five
+screens sits on plain white/dark cards that already follow the theme correctly.
+
+**One thing the mechanical pass missed:** two `hover:bg-zinc-700` states (on
+`GO BACK & EDIT SCORES` and the rules modal's `CLOSE` button) — the base state got tokenized
+but the hover variant didn't, since `bg-zinc-700` wasn't in this pass's mapping (an oversight
+carried over from not needing it in the first toggle pass). Both fixed to
+`hover:bg-[var(--surface-2)]`. Found by a targeted regex sweep for `hover:(bg|text|border)-zinc-`
+across the five ranges after the main conversion, not by eyeballing — worth doing that sweep
+on any future theming pass too.
+
+**Every screen in the app now responds to the toggle.** Nothing is deliberately deferred
+anymore.
+
+**Tested in a real browser**, selecting light mode at login first (matching how the contrast
+bug was originally found), then walking through all five screens: Rules modal, live
+scorecard (including the current-hole highlight), hole-result summary, a full end screen
+(standings, settlement, delta-to-par, hole-by-hole table, skins summary — scrolled through
+all of it), and the edit picker (both the normal completed-holes list and the pending-result
+notice card, confirmed it correctly stays dark). Toggled to dark mode afterward and spot
+checked the edit picker screen — pixel-identical to the original. No console errors.

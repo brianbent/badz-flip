@@ -595,13 +595,13 @@
             const hist = (state.holeHistory || []).slice().sort((a, b) => a.hole - b.hole);
             const players = state.players || [];
             return `
-            <div class="min-h-screen bg-zinc-950 pb-28">
-                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+            <div class="min-h-screen bg-[var(--bg)] pb-28">
+                <div class="sticky top-0 z-50 bg-[var(--bg)]/95 border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
                     <div>
-                        <div class="font-display text-xl text-white">Edit a hole</div>
-                        <div class="text-[10px] text-zinc-500">Pick a hole to re-enter. Money from that hole forward is reversed.</div>
+                        <div class="font-display text-xl text-[var(--ink)]">Edit a hole</div>
+                        <div class="text-[10px] text-[var(--ink-faint)]">Pick a hole to re-enter. Money from that hole forward is reversed.</div>
                     </div>
-                    <button onclick="closeEditPicker()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Cancel</button>
+                    <button onclick="closeEditPicker()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Cancel</button>
                 </div>
                 <div class="max-w-lg mx-auto p-4 space-y-4">
                     ${state.pendingHoleResult ? `
@@ -613,13 +613,13 @@
 
                     ${state.setupComplete && !state.roundComplete && state.currentHoleData && state.currentHoleData.isFlipsLocked && !state.pendingHoleResult ? `
                     <button type="button" onclick="editCurrentHoleInProgress()"
-                        class="w-full text-left p-4 rounded-2xl bg-zinc-900 border border-zinc-700">
-                        <div class="font-semibold text-white">Current hole ${state.currentHole} (in progress)</div>
-                        <div class="text-xs text-zinc-400 mt-1">Unlock teams and re-enter scores on this hole</div>
+                        class="w-full text-left p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-strong)]">
+                        <div class="font-semibold text-[var(--ink)]">Current hole ${state.currentHole} (in progress)</div>
+                        <div class="text-xs text-[var(--ink-dim)] mt-1">Unlock teams and re-enter scores on this hole</div>
                     </button>` : ''}
 
-                    <div class="text-xs uppercase tracking-wide text-red-400 font-semibold pt-2">Completed holes</div>
-                    ${hist.length === 0 ? `<div class="text-sm text-zinc-500 py-4">No completed holes yet.</div>` : ''}
+                    <div class="text-xs uppercase tracking-wide text-[var(--accent-red)] font-semibold pt-2">Completed holes</div>
+                    ${hist.length === 0 ? `<div class="text-sm text-[var(--ink-faint)] py-4">No completed holes yet.</div>` : ''}
                     ${hist.map(h => {
                         const nets = h.nets || {};
                         const moneyLine = players.map(p => {
@@ -629,13 +629,13 @@
                         }).join(' · ');
                         return `
                         <button type="button" onclick="undoFromHole(${h.hole})"
-                            class="w-full text-left p-4 rounded-2xl bg-zinc-900 border border-zinc-700 hover:border-red-600">
+                            class="w-full text-left p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-strong)] hover:border-red-600">
                             <div class="flex justify-between items-center">
-                                <div class="font-semibold text-white">Hole ${h.hole}</div>
-                                <div class="text-xs text-red-400 font-semibold">Edit</div>
+                                <div class="font-semibold text-[var(--ink)]">Hole ${h.hole}</div>
+                                <div class="text-xs text-[var(--accent-red)] font-semibold">Edit</div>
                             </div>
-                            <div class="text-[11px] text-zinc-500 mt-1 truncate">${h.summary || h.type || ''}</div>
-                            <div class="text-[11px] text-zinc-400 mt-1">${moneyLine}</div>
+                            <div class="text-[11px] text-[var(--ink-faint)] mt-1 truncate">${h.summary || h.type || ''}</div>
+                            <div class="text-[11px] text-[var(--ink-dim)] mt-1">${moneyLine}</div>
                         </button>`;
                     }).join('')}
                 </div>
@@ -823,12 +823,12 @@
                 const hNum = info.n;
                 const isDone = completedNums.has(hNum);
                 const isCurrent = hNum === state.currentHole && !state.roundComplete;
-                const rowBg = isCurrent ? 'bg-amber-950/40' : (isDone ? '' : 'opacity-50');
+                const rowBg = isCurrent ? 'bg-amber-500/15' : (isDone ? '' : 'opacity-50');
                 let cells = '';
                 players.forEach(p => {
                     const sc = cellScore(hNum, p.id);
                     let disp = '—';
-                    let cls = 'text-zinc-600';
+                    let cls = 'text-[var(--ink-faint)]';
                     if (sc !== null && !isNaN(sc)) {
                         const rel = sc - info.par;
                         if (isDone || isCurrent) {
@@ -836,14 +836,14 @@
                             toParRun[p.id] = (toParRun[p.id] || 0) + rel;
                         }
                         disp = String(sc);
-                        cls = rel < 0 ? 'text-red-400 font-semibold' : (rel > 0 ? 'text-zinc-300' : 'text-white');
+                        cls = rel < 0 ? 'text-[var(--accent-red)] font-semibold' : (rel > 0 ? 'text-[var(--ink)]' : 'text-[var(--ink)]');
                     }
                     cells += '<td class="px-1.5 py-1.5 text-center font-mono text-xs ' + cls + '">' + disp + '</td>';
                 });
-                strokeRows += '<tr class="border-b border-zinc-800/80 ' + rowBg + '">' +
-                    '<td class="px-2 py-1.5 text-xs font-semibold text-zinc-300 sticky left-0 bg-zinc-950">' + hNum + '</td>' +
-                    '<td class="px-1.5 py-1.5 text-[10px] text-zinc-500 text-right">' + (info.yds || '—') + '</td>' +
-                    '<td class="px-1.5 py-1.5 text-xs text-zinc-400 text-center">' + info.par + '</td>' +
+                strokeRows += '<tr class="border-b border-[var(--border)]/80 ' + rowBg + '">' +
+                    '<td class="px-2 py-1.5 text-xs font-semibold text-[var(--ink)] sticky left-0 bg-[var(--bg)]">' + hNum + '</td>' +
+                    '<td class="px-1.5 py-1.5 text-[10px] text-[var(--ink-faint)] text-right">' + (info.yds || '—') + '</td>' +
+                    '<td class="px-1.5 py-1.5 text-xs text-[var(--ink-dim)] text-center">' + info.par + '</td>' +
                     cells + '</tr>';
             }
 
@@ -882,11 +882,11 @@
                 players.forEach(p => {
                     const d = (h.nets && h.nets[p.id] !== undefined) ? h.nets[p.id] : 0;
                     run[p.id] = Math.round((run[p.id] || 0) + d);
-                    const cls = d > 0 ? 'text-emerald-400' : (d < 0 ? 'text-red-400' : 'text-zinc-500');
+                    const cls = d > 0 ? 'text-[var(--accent-emerald)]' : (d < 0 ? 'text-[var(--accent-red)]' : 'text-[var(--ink-faint)]');
                     cells += '<td class="px-1.5 py-1.5 text-center font-mono text-xs ' + cls + '">' + (d > 0 ? '+' : '') + d + '</td>';
                 });
-                moneyRows += '<tr class="border-b border-zinc-800/80">' +
-                    '<td class="px-2 py-1.5 text-xs font-semibold text-zinc-300 sticky left-0 bg-zinc-950">' + h.hole + '</td>' +
+                moneyRows += '<tr class="border-b border-[var(--border)]/80">' +
+                    '<td class="px-2 py-1.5 text-xs font-semibold text-[var(--ink)] sticky left-0 bg-[var(--bg)]">' + h.hole + '</td>' +
                     cells + '</tr>';
             });
 
@@ -894,24 +894,24 @@
             let totCells = '';
             players.forEach(p => {
                 const t = p.total || 0;
-                const cls = t > 0 ? 'text-emerald-400' : (t < 0 ? 'text-red-400' : 'text-white');
+                const cls = t > 0 ? 'text-[var(--accent-emerald)]' : (t < 0 ? 'text-[var(--accent-red)]' : 'text-[var(--ink)]');
                 runCells += '<td class="px-1.5 py-2 text-center font-mono text-xs font-bold ' + cls + '">' + (t > 0 ? '+' : '') + '$' + t + '</td>';
-                totCells += '<td class="px-1.5 py-2 text-center font-mono text-xs font-bold text-zinc-200">' + fmtToPar(toParRun[p.id]||0) + '</td>';
+                totCells += '<td class="px-1.5 py-2 text-center font-mono text-xs font-bold text-[var(--ink)]">' + fmtToPar(toParRun[p.id]||0) + '</td>';
             });
 
             const nameHeaders = players.map(p =>
-                '<th class="px-1.5 py-2 text-[10px] font-semibold text-zinc-400 text-center min-w-[3.2rem]">' +
+                '<th class="px-1.5 py-2 text-[10px] font-semibold text-[var(--ink-dim)] text-center min-w-[3.2rem]">' +
                 (p.name || '?').split(' ').map(function(w){return w[0];}).join('').slice(0,3).toUpperCase() + '</th>'
             ).join('');
 
             return `
-            <div class="min-h-screen bg-zinc-950 pb-28">
-                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+            <div class="min-h-screen bg-[var(--bg)] pb-28">
+                <div class="sticky top-0 z-50 bg-[var(--bg)]/95 border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
                     <div>
-                        <div class="font-display text-xl text-white">Live Scorecard</div>
-                        <div class="text-[10px] text-zinc-500">${(course.name||'').split('(')[0].trim()} · Hole ${state.currentHole}</div>
+                        <div class="font-display text-xl text-[var(--ink)]">Live Scorecard</div>
+                        <div class="text-[10px] text-[var(--ink-faint)]">${(course.name||'').split('(')[0].trim()} · Hole ${state.currentHole}</div>
                     </div>
-                    <button onclick="toggleScorecard()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm font-semibold">
+                    <button onclick="toggleScorecard()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-[var(--ink)] text-sm font-semibold">
                         Back to game
                     </button>
                 </div>
@@ -919,15 +919,15 @@
                 <div class="max-w-3xl mx-auto p-4 space-y-6">
                     <!-- Money running totals by player -->
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-emerald-400 font-semibold mb-2">Money — running total by player</div>
-                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-emerald)] font-semibold mb-2">Money — running total by player</div>
+                        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
                             ${[...players].sort((a,b) => (b.total||0) - (a.total||0)).map((p, idx) => {
                                 const t = p.total || 0;
-                                const cls = t > 0 ? 'money-positive' : (t < 0 ? 'money-negative' : 'text-zinc-400');
+                                const cls = t > 0 ? 'money-positive' : (t < 0 ? 'money-negative' : 'text-[var(--ink-dim)]');
                                 const sign = t > 0 ? '+' : '';
-                                return '<div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 last:border-0">' +
+                                return '<div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] last:border-0">' +
                                     '<div class="flex items-center gap-3 min-w-0">' +
-                                    '<div class="text-xs text-zinc-500 w-5">' + (idx+1) + '</div>' +
+                                    '<div class="text-xs text-[var(--ink-faint)] w-5">' + (idx+1) + '</div>' +
                                     '<div class="font-semibold text-base truncate">' + (p.name || 'Player') + '</div>' +
                                     '</div>' +
                                     '<div class="font-display text-2xl tracking-tighter ' + cls + '">' + sign + '$' + t + '</div>' +
@@ -938,21 +938,21 @@
 
                     <!-- Stroke scorecard -->
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold mb-2">Scores · Par · Yardage</div>
-                        <div class="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900">
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-red)] font-semibold mb-2">Scores · Par · Yardage</div>
+                        <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
                             <table class="w-full border-collapse">
                                 <thead>
-                                    <tr class="border-b border-zinc-700 bg-zinc-950">
-                                        <th class="px-2 py-2 text-[10px] text-zinc-500 text-left sticky left-0 bg-zinc-950">#</th>
-                                        <th class="px-1.5 py-2 text-[10px] text-zinc-500 text-right">Yds</th>
-                                        <th class="px-1.5 py-2 text-[10px] text-zinc-500 text-center">Par</th>
+                                    <tr class="border-b border-[var(--border-strong)] bg-[var(--bg)]">
+                                        <th class="px-2 py-2 text-[10px] text-[var(--ink-faint)] text-left sticky left-0 bg-[var(--bg)]">#</th>
+                                        <th class="px-1.5 py-2 text-[10px] text-[var(--ink-faint)] text-right">Yds</th>
+                                        <th class="px-1.5 py-2 text-[10px] text-[var(--ink-faint)] text-center">Par</th>
                                         ${nameHeaders}
                                     </tr>
                                 </thead>
                                 <tbody>${strokeRows}</tbody>
                                 <tfoot>
-                                    <tr class="border-t border-zinc-700 bg-zinc-950">
-                                        <td class="px-2 py-2 text-[10px] font-semibold text-zinc-400 sticky left-0 bg-zinc-950" colspan="3">vs Par</td>
+                                    <tr class="border-t border-[var(--border-strong)] bg-[var(--bg)]">
+                                        <td class="px-2 py-2 text-[10px] font-semibold text-[var(--ink-dim)] sticky left-0 bg-[var(--bg)]" colspan="3">vs Par</td>
                                         ${totCells}
                                     </tr>
                                 </tfoot>
@@ -961,29 +961,29 @@
                         <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                             ${players.map(p => {
                                 const tp = toParRun[p.id]||0;
-                                const cls = tp < 0 ? 'text-red-400' : (tp > 0 ? 'text-zinc-300' : 'text-white');
-                                return '<div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2"><div class="text-[10px] text-zinc-500 truncate">' + p.name + '</div><div class="font-display text-xl ' + cls + '">' + fmtToPar(tp) + '</div></div>';
+                                const cls = tp < 0 ? 'text-[var(--accent-red)]' : (tp > 0 ? 'text-[var(--ink)]' : 'text-[var(--ink)]');
+                                return '<div class="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2"><div class="text-[10px] text-[var(--ink-faint)] truncate">' + p.name + '</div><div class="font-display text-xl ' + cls + '">' + fmtToPar(tp) + '</div></div>';
                             }).join('')}
                         </div>
                     </div>
 
                     <!-- Money by hole -->
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-emerald-400 font-semibold mb-2">$ Win / Loss by hole</div>
-                        <div class="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900">
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-emerald)] font-semibold mb-2">$ Win / Loss by hole</div>
+                        <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
                             <table class="w-full border-collapse">
                                 <thead>
-                                    <tr class="border-b border-zinc-700 bg-zinc-950">
-                                        <th class="px-2 py-2 text-[10px] text-zinc-500 text-left sticky left-0 bg-zinc-950">Hole</th>
+                                    <tr class="border-b border-[var(--border-strong)] bg-[var(--bg)]">
+                                        <th class="px-2 py-2 text-[10px] text-[var(--ink-faint)] text-left sticky left-0 bg-[var(--bg)]">Hole</th>
                                         ${nameHeaders}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${moneyRows || '<tr><td class="px-3 py-4 text-xs text-zinc-500" colspan="' + (players.length+1) + '">No holes completed yet</td></tr>'}
+                                    ${moneyRows || '<tr><td class="px-3 py-4 text-xs text-[var(--ink-faint)]" colspan="' + (players.length+1) + '">No holes completed yet</td></tr>'}
                                 </tbody>
                                 <tfoot>
-                                    <tr class="border-t border-zinc-700 bg-zinc-950">
-                                        <td class="px-2 py-2 text-[10px] font-semibold text-zinc-400 sticky left-0 bg-zinc-950">Total</td>
+                                    <tr class="border-t border-[var(--border-strong)] bg-[var(--bg)]">
+                                        <td class="px-2 py-2 text-[10px] font-semibold text-[var(--ink-dim)] sticky left-0 bg-[var(--bg)]">Total</td>
                                         ${runCells}
                                     </tr>
                                 </tfoot>
@@ -3006,22 +3006,22 @@
             const players = state.players.slice().sort((a,b) => (p.priorTotals[b.id]||0) - (p.priorTotals[a.id]||0));
             
             return `
-            <div class="min-h-screen bg-zinc-950 p-4 pb-28">
+            <div class="min-h-screen bg-[var(--bg)] p-4 pb-28">
                 <div class="max-w-lg mx-auto">
                     <div class="text-center mb-6">
-                        <div class="text-xs uppercase tracking-widest text-red-400">Hole ${p.hole} result</div>
-                        <div class="font-display text-3xl text-white mt-1">Summary</div>
-                        <div class="text-sm text-zinc-400 mt-2">${p.summaryText}</div>
-                        ${p.note ? `<div class="text-xs text-amber-400/90 mt-1">${p.note}</div>` : ''}
-                        ${p.sameColorStreak > 0 ? `<div class="text-xs text-amber-300 mt-1">Reflips: ${p.sameColorStreak} all-same double${p.sameColorStreak>1?'s':''} → flip multi ×${Math.pow(2, p.sameColorStreak)}${p.achMulti>1 ? ' · achievement ×'+p.achMulti : ''}</div>` : ''}
-                        ${p.achNote ? `<div class="text-xs text-emerald-400 mt-1">${p.achNote}</div>` : ''}
-                        <div class="text-xs text-zinc-500 mt-2">
-                            ${p.type === 'wolf' ? 'Wolf wager / effective bet: <span class="text-amber-400 font-semibold">$' + p.effectiveBet + '</span> per player' : 'Effective unit bet: <span class="text-white font-semibold">$' + p.effectiveBet + '</span>' + (p.flipMulti > 1 ? ' (includes ×' + p.flipMulti + ' flip multi)' : '')}
+                        <div class="text-xs uppercase tracking-widest text-[var(--accent-red)]">Hole ${p.hole} result</div>
+                        <div class="font-display text-3xl text-[var(--ink)] mt-1">Summary</div>
+                        <div class="text-sm text-[var(--ink-dim)] mt-2">${p.summaryText}</div>
+                        ${p.note ? `<div class="text-xs text-[var(--accent-amber)]/90 mt-1">${p.note}</div>` : ''}
+                        ${p.sameColorStreak > 0 ? `<div class="text-xs text-[var(--accent-amber)] mt-1">Reflips: ${p.sameColorStreak} all-same double${p.sameColorStreak>1?'s':''} → flip multi ×${Math.pow(2, p.sameColorStreak)}${p.achMulti>1 ? ' · achievement ×'+p.achMulti : ''}</div>` : ''}
+                        ${p.achNote ? `<div class="text-xs text-[var(--accent-emerald)] mt-1">${p.achNote}</div>` : ''}
+                        <div class="text-xs text-[var(--ink-faint)] mt-2">
+                            ${p.type === 'wolf' ? 'Wolf wager / effective bet: <span class="text-[var(--accent-amber)] font-semibold">$' + p.effectiveBet + '</span> per player' : 'Effective unit bet: <span class="text-[var(--ink)] font-semibold">$' + p.effectiveBet + '</span>' + (p.flipMulti > 1 ? ' (includes ×' + p.flipMulti + ' flip multi)' : '')}
                         </div>
                     </div>
                     
-                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden mb-6">
-                        <div class="grid grid-cols-4 gap-0 text-[10px] uppercase tracking-wide text-zinc-500 px-4 py-2 border-b border-zinc-800">
+                    <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-hidden mb-6">
+                        <div class="grid grid-cols-4 gap-0 text-[10px] uppercase tracking-wide text-[var(--ink-faint)] px-4 py-2 border-b border-[var(--border)]">
                             <div>Player</div>
                             <div class="text-right">Prior</div>
                             <div class="text-right">This hole</div>
@@ -3031,35 +3031,35 @@
                             const prior = p.priorTotals[pl.id] || 0;
                             const delta = p.deltas[pl.id] || 0;
                             const neu = prior + delta;
-                            const deltaCls = delta > 0 ? 'text-emerald-400' : (delta < 0 ? 'text-red-400' : 'text-zinc-500');
-                            const neuCls = neu > 0 ? 'text-emerald-400' : (neu < 0 ? 'text-red-400' : 'text-white');
+                            const deltaCls = delta > 0 ? 'text-[var(--accent-emerald)]' : (delta < 0 ? 'text-[var(--accent-red)]' : 'text-[var(--ink-faint)]');
+                            const neuCls = neu > 0 ? 'text-[var(--accent-emerald)]' : (neu < 0 ? 'text-[var(--accent-red)]' : 'text-[var(--ink)]');
                             const rel = p.relativeScores && p.relativeScores[pl.id] !== undefined ? p.relativeScores[pl.id] : null;
                             const relStr = rel === null ? '' : (rel > 0 ? '+'+rel : ''+rel);
                             return `
-                            <div class="grid grid-cols-4 gap-0 px-4 py-3 border-b border-zinc-800/80 items-center">
+                            <div class="grid grid-cols-4 gap-0 px-4 py-3 border-b border-[var(--border)]/80 items-center">
                                 <div>
                                     <div class="font-semibold text-sm">${pl.name}</div>
-                                    ${rel !== null ? `<div class="text-[10px] text-zinc-500">Score vs par: ${relStr}</div>` : ''}
+                                    ${rel !== null ? `<div class="text-[10px] text-[var(--ink-faint)]">Score vs par: ${relStr}</div>` : ''}
                                 </div>
-                                <div class="text-right font-mono text-sm text-zinc-400">$${prior}</div>
+                                <div class="text-right font-mono text-sm text-[var(--ink-dim)]">$${prior}</div>
                                 <div class="text-right font-mono text-sm font-semibold ${deltaCls}">${delta > 0 ? '+' : ''}$${delta}</div>
                                 <div class="text-right font-mono text-sm font-bold ${neuCls}">$${neu}</div>
                             </div>`;
                         }).join('')}
                     </div>
                     
-                    <div class="fixed bottom-0 left-0 right-0 bg-zinc-950/95 border-t border-zinc-800 p-4">
+                    <div class="fixed bottom-0 left-0 right-0 bg-[var(--bg)]/95 border-t border-[var(--border)] p-4">
                         <div class="max-w-lg mx-auto flex flex-col gap-2">
                             <button onclick="acceptHoleResult()"
-                                class="w-full bg-red-700 hover:bg-red-600 text-white font-semibold py-4 rounded-2xl text-lg">
+                                class="w-full bg-red-700 hover:bg-red-600 text-[var(--ink)] font-semibold py-4 rounded-2xl text-lg">
                                 ACCEPT &amp; GO TO NEXT HOLE
                             </button>
                             <button onclick="editHoleResult()"
-                                class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-medium py-3 rounded-2xl">
+                                class="w-full bg-[var(--surface-2)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] text-[var(--ink)] font-medium py-3 rounded-2xl">
                                 GO BACK &amp; EDIT SCORES
                             </button>
                             <button onclick="toggleScorecard()"
-                                class="w-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-emerald-400 font-medium py-3 rounded-2xl">
+                                class="w-full bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-[var(--border-strong)] text-[var(--accent-emerald)] font-medium py-3 rounded-2xl">
                                 VIEW SCORECARD
                             </button>
                         </div>
@@ -3070,7 +3070,7 @@
 
         function showToast(msg) {
             const toast = document.createElement('div');
-            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-red-700 text-red-300 px-6 py-3 rounded-3xl shadow-xl flex items-center gap-3 text-sm z-[100]`;
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-red-700 text-[var(--accent-red)] px-6 py-3 rounded-3xl shadow-xl flex items-center gap-3 text-sm z-[100]`;
             toast.innerHTML = `<i class="fa-solid fa-check-circle"></i> <span>${msg}</span>`;
             document.body.appendChild(toast);
             setTimeout(() => {
@@ -3095,32 +3095,32 @@
             const payments = computeSettlements(players);
             
             return `
-                <div class="min-h-screen bg-zinc-950 p-4 md:p-8">
+                <div class="min-h-screen bg-[var(--bg)] p-4 md:p-8">
                     <div class="max-w-[1080px] mx-auto">
                         <div class="text-center mb-8">
                             <div class="inline-flex items-center gap-3 mb-2">
-                                <i class="fa-solid fa-trophy text-4xl text-red-400"></i>
+                                <i class="fa-solid fa-trophy text-4xl text-[var(--accent-red)]"></i>
                             </div>
                             <h1 class="font-display text-6xl tracking-tighter">ROUND COMPLETE</h1>
-                            <p class="text-red-400 text-xl">BadDadz Flip</p><p class="tagline mt-1">Weekends are for Flip</p>
+                            <p class="text-[var(--accent-red)] text-xl">BadDadz Flip</p><p class="tagline mt-1">Weekends are for Flip</p>
                         </div>
                         
                         <div class="grid md:grid-cols-5 gap-6">
                             <!-- Final Standings -->
-                            <div class="md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
-                                <div class="uppercase tracking-[1px] text-xs text-red-400 mb-4">FINAL MONEY STANDINGS</div>
+                            <div class="md:col-span-3 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8">
+                                <div class="uppercase tracking-[1px] text-xs text-[var(--accent-red)] mb-4">FINAL MONEY STANDINGS</div>
                                 
                                 <div class="space-y-4">
                                     ${players.map((p, idx) => {
                                         const place = idx + 1;
                                         const medal = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : '';
                                         return `
-                                            <div class="flex items-center justify-between bg-zinc-950 rounded-2xl px-5 py-4 border border-zinc-700">
+                                            <div class="flex items-center justify-between bg-[var(--bg)] rounded-2xl px-5 py-4 border border-[var(--border-strong)]">
                                                 <div class="flex items-center gap-4">
                                                     <div class="text-2xl w-8">${medal}</div>
                                                     <div>
                                                         <div class="font-semibold text-xl">${p.name}</div>
-                                                        <div class="text-xs text-zinc-400">${state.holeHistory.length} holes played</div>
+                                                        <div class="text-xs text-[var(--ink-dim)]">${state.holeHistory.length} holes played</div>
                                                     </div>
                                                 </div>
                                                 <div class="font-display text-4xl tracking-tighter ${p.total >= 0 ? 'money-positive' : 'money-negative'}">
@@ -3133,21 +3133,21 @@
                             </div>
                             
                             <!-- Settlement -->
-                            <div class="md:col-span-2 bg-zinc-900 border border-zinc-800 rounded-3xl p-8 flex flex-col">
-                                <div class="uppercase tracking-[1px] text-xs text-red-400 mb-4">SQUARE UP WITH VENMO</div>
+                            <div class="md:col-span-2 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8 flex flex-col">
+                                <div class="uppercase tracking-[1px] text-xs text-[var(--accent-red)] mb-4">SQUARE UP WITH VENMO</div>
                                 
                                 ${payments.length > 0 ? `
                                     <div class="flex-1">
-                                        <div class="text-sm text-zinc-300 mb-4">Send these payments to settle all debts:</div>
+                                        <div class="text-sm text-[var(--ink)] mb-4">Send these payments to settle all debts:</div>
                                         <div class="space-y-3">
                                             ${payments.map(pay => `
-                                                <div class="bg-zinc-950 border border-zinc-700 rounded-2xl px-5 py-4 flex items-center justify-between">
+                                                <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl px-5 py-4 flex items-center justify-between">
                                                     <div>
                                                         <span class="font-semibold">${pay.from}</span>
-                                                        <span class="text-zinc-400 mx-2">→</span>
+                                                        <span class="text-[var(--ink-dim)] mx-2">→</span>
                                                         <span class="font-semibold">${pay.to}</span>
                                                     </div>
-                                                    <div class="font-display text-3xl tracking-tighter text-red-400">$${pay.amount}</div>
+                                                    <div class="font-display text-3xl tracking-tighter text-[var(--accent-red)]">$${pay.amount}</div>
                                                 </div>
                                             `).join('')}
                                         </div>
@@ -3161,9 +3161,9 @@
                                 ` : `
                                     <div class="flex-1 flex items-center justify-center text-center">
                                         <div>
-                                            <i class="fa-solid fa-check-circle text-5xl text-red-400 mb-3"></i>
+                                            <i class="fa-solid fa-check-circle text-5xl text-[var(--accent-red)] mb-3"></i>
                                             <div class="text-xl font-semibold">All square!</div>
-                                            <p class="text-sm text-zinc-400 mt-1">No payments needed. Great round, dads.</p>
+                                            <p class="text-sm text-[var(--ink-dim)] mt-1">No payments needed. Great round, dads.</p>
                                         </div>
                                     </div>
                                 `}
@@ -3171,63 +3171,63 @@
                                 ${isEditor() ? `
                                 
                                 <button onclick="toggleScorecard()"
-                                        class="mt-4 w-full py-3 rounded-2xl border border-zinc-600 text-emerald-400 text-sm font-medium">
+                                        class="mt-4 w-full py-3 rounded-2xl border border-[var(--border-strong)] text-[var(--accent-emerald)] text-sm font-medium">
                                     View full scorecard
                                 </button>
                                 <button onclick="saveRoundAndExit()"
-                                        class="mt-2 w-full py-3 rounded-2xl border border-zinc-600 text-zinc-300 text-sm font-medium">
+                                        class="mt-2 w-full py-3 rounded-2xl border border-[var(--border-strong)] text-[var(--ink)] text-sm font-medium">
                                     <i class="fa-solid fa-cloud-arrow-up"></i> Save this round
                                 </button>
                                 <button onclick="startNewRoundFromEnd()"
-                                        class="mt-auto pt-4 text-sm text-red-400 hover:text-red-300 flex items-center justify-center gap-2">
+                                        class="mt-auto pt-4 text-sm text-[var(--accent-red)] hover:text-[var(--accent-red)] flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-redo"></i>
                                     <span>START A NEW ROUND</span>
                                 </button>` : `
-                                <div class="mt-4 text-center text-xs text-amber-400">View only — results from scorer</div>
-                                <button onclick="logoutAuth()" class="viewer-safe mt-3 w-full py-2 text-sm text-zinc-400">Back to login</button>
+                                <div class="mt-4 text-center text-xs text-[var(--accent-amber)]">View only — results from scorer</div>
+                                <button onclick="logoutAuth()" class="viewer-safe mt-3 w-full py-2 text-sm text-[var(--ink-dim)]">Back to login</button>
                                 `}
                             </div>
                         </div>
                         
                         <!-- Player Scorecard: Delta to Par -->
-                        <div class="mt-8 bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
-                            <div class="uppercase tracking-[1px] text-xs text-red-400 mb-4">PLAYER SCORECARD — TOTAL DELTA TO PAR (18 HOLES)</div>
+                        <div class="mt-8 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8">
+                            <div class="uppercase tracking-[1px] text-xs text-[var(--accent-red)] mb-4">PLAYER SCORECARD — TOTAL DELTA TO PAR (18 HOLES)</div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                 ${players.map(p => {
                                     const delta = p.parDelta || 0;
                                     const deltaText = delta === 0 ? 'E' : (delta > 0 ? `+${delta}` : `${delta}`);
                                     const label = delta < 0 ? 'under par' : (delta > 0 ? 'over par' : 'even par');
-                                    const color = delta < 0 ? 'text-red-400' : (delta > 0 ? 'text-red-400' : 'text-zinc-400');
+                                    const color = delta < 0 ? 'text-[var(--accent-red)]' : (delta > 0 ? 'text-[var(--accent-red)]' : 'text-[var(--ink-dim)]');
                                     return `
-                                        <div class="bg-zinc-950 border border-zinc-700 rounded-2xl px-5 py-4 flex items-center justify-between">
+                                        <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-2xl px-5 py-4 flex items-center justify-between">
                                             <div class="font-semibold">${p.name}</div>
                                             <div class="text-right">
                                                 <div class="font-display text-3xl tracking-tighter ${color}">${deltaText}</div>
-                                                <div class="text-[10px] text-zinc-500">${label}</div>
+                                                <div class="text-[10px] text-[var(--ink-faint)]">${label}</div>
                                             </div>
                                         </div>
                                     `;
                                 }).join('')}
                             </div>
-                            <p class="text-[10px] text-center text-zinc-400 mt-4">Negative = better than par (under par). Based on scores entered relative to par each hole.</p>
+                            <p class="text-[10px] text-center text-[var(--ink-dim)] mt-4">Negative = better than par (under par). Based on scores entered relative to par each hole.</p>
                         </div>
                         
 
                         <!-- Full Hole-by-Hole Scorecard -->
-                        <div class="mt-8 bg-zinc-900 border border-zinc-800 rounded-3xl p-6 overflow-x-auto">
-                            <div class="uppercase tracking-[1px] text-xs text-red-400 mb-4">HOLE-BY-HOLE SCORECARD · ${(COURSES[state.course]||COURSES.dye).name}</div>
+                        <div class="mt-8 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 overflow-x-auto">
+                            <div class="uppercase tracking-[1px] text-xs text-[var(--accent-red)] mb-4">HOLE-BY-HOLE SCORECARD · ${(COURSES[state.course]||COURSES.dye).name}</div>
                             <table class="w-full text-xs border-collapse min-w-[700px]">
                                 <thead>
-                                    <tr class="text-zinc-400 border-b border-zinc-700">
-                                        <th class="text-left py-2 pr-2 sticky left-0 bg-zinc-900">Player</th>
-                                        ${[1,2,3,4,5,6,7,8,9].map(h => `<th class="px-1 py-2 text-center">${h}<div class="text-[9px] text-zinc-500">${getPar(h)}</div></th>`).join('')}
-                                        <th class="px-2 py-2 text-center text-red-400">OUT</th>
-                                        ${[10,11,12,13,14,15,16,17,18].map(h => `<th class="px-1 py-2 text-center">${h}<div class="text-[9px] text-zinc-500">${getPar(h)}</div></th>`).join('')}
-                                        <th class="px-2 py-2 text-center text-red-400">IN</th>
-                                        <th class="px-2 py-2 text-center text-white">TOT</th>
+                                    <tr class="text-[var(--ink-dim)] border-b border-[var(--border-strong)]">
+                                        <th class="text-left py-2 pr-2 sticky left-0 bg-[var(--surface)]">Player</th>
+                                        ${[1,2,3,4,5,6,7,8,9].map(h => `<th class="px-1 py-2 text-center">${h}<div class="text-[9px] text-[var(--ink-faint)]">${getPar(h)}</div></th>`).join('')}
+                                        <th class="px-2 py-2 text-center text-[var(--accent-red)]">OUT</th>
+                                        ${[10,11,12,13,14,15,16,17,18].map(h => `<th class="px-1 py-2 text-center">${h}<div class="text-[9px] text-[var(--ink-faint)]">${getPar(h)}</div></th>`).join('')}
+                                        <th class="px-2 py-2 text-center text-[var(--accent-red)]">IN</th>
+                                        <th class="px-2 py-2 text-center text-[var(--ink)]">TOT</th>
                                     </tr>
-                                    <tr class="text-[9px] text-zinc-500 border-b border-zinc-800">
-                                        <td class="py-1 sticky left-0 bg-zinc-900">Yards</td>
+                                    <tr class="text-[9px] text-[var(--ink-faint)] border-b border-[var(--border)]">
+                                        <td class="py-1 sticky left-0 bg-[var(--surface)]">Yards</td>
                                         ${[1,2,3,4,5,6,7,8,9].map(h => `<td class="text-center">${getHoleInfo(h).yds || '—'}</td>`).join('')}
                                         <td class="text-center">${[1,2,3,4,5,6,7,8,9].reduce((s,h)=>s+(getHoleInfo(h).yds||0),0)}</td>
                                         ${[10,11,12,13,14,15,16,17,18].map(h => `<td class="text-center">${getHoleInfo(h).yds || '—'}</td>`).join('')}
@@ -3249,30 +3249,30 @@
                                             }
                                         }
                                         const cell = (g, h) => {
-                                            if (g === null) return '<td class="text-center text-zinc-600">—</td>';
+                                            if (g === null) return '<td class="text-center text-[var(--ink-faint)]">—</td>';
                                             const rel = g - getPar(h);
-                                            const cls = rel < 0 ? 'text-red-400' : (rel > 0 ? 'text-zinc-300' : 'text-white');
+                                            const cls = rel < 0 ? 'text-[var(--accent-red)]' : (rel > 0 ? 'text-[var(--ink)]' : 'text-[var(--ink)]');
                                             return `<td class="text-center font-mono ${cls}">${g}</td>`;
                                         };
-                                        return `<tr class="border-b border-zinc-800">
-                                            <td class="py-2 pr-2 font-semibold sticky left-0 bg-zinc-900">${p.name}</td>
+                                        return `<tr class="border-b border-[var(--border)]">
+                                            <td class="py-2 pr-2 font-semibold sticky left-0 bg-[var(--surface)]">${p.name}</td>
                                             ${[1,2,3,4,5,6,7,8,9].map(h => cell(scores[h-1], h)).join('')}
-                                            <td class="text-center font-semibold text-red-400">${out || '—'}</td>
+                                            <td class="text-center font-semibold text-[var(--accent-red)]">${out || '—'}</td>
                                             ${[10,11,12,13,14,15,16,17,18].map(h => cell(scores[h-1], h)).join('')}
-                                            <td class="text-center font-semibold text-red-400">${inn || '—'}</td>
-                                            <td class="text-center font-bold text-white">${tot || '—'}</td>
+                                            <td class="text-center font-semibold text-[var(--accent-red)]">${inn || '—'}</td>
+                                            <td class="text-center font-bold text-[var(--ink)]">${tot || '—'}</td>
                                         </tr>`;
                                     }).join('')}
                                 </tbody>
                             </table>
-                            <p class="text-[10px] text-zinc-500 mt-3">Red numbers = under par. OUT = front 9 total · IN = back 9 total · TOT = 18-hole total.</p>
+                            <p class="text-[10px] text-[var(--ink-faint)] mt-3">Red numbers = under par. OUT = front 9 total · IN = back 9 total · TOT = 18-hole total.</p>
                         </div>
 
 
                         <!-- Skins Summary -->
-                        <div class="mt-8 bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
-                            <div class="uppercase tracking-[1px] text-xs text-red-400 mb-4">SKINS SUMMARY</div>
-                            <p class="text-[11px] text-zinc-400 mb-4">Lowest unique score on a hole wins the skin. Ties = no skin.</p>
+                        <div class="mt-8 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6">
+                            <div class="uppercase tracking-[1px] text-xs text-[var(--accent-red)] mb-4">SKINS SUMMARY</div>
+                            <p class="text-[11px] text-[var(--ink-dim)] mb-4">Lowest unique score on a hole wins the skin. Ties = no skin.</p>
                             <div class="space-y-2 max-h-[420px] overflow-y-auto">
                                 ${(() => {
                                     const skinsByPlayer = {};
@@ -3282,9 +3282,9 @@
                                     for (let h = 1; h <= 18; h++) {
                                         const holeData = (state.holeScores && state.holeScores[h]) ? state.holeScores[h] : null;
                                         if (!holeData) {
-                                            rows.push(`<div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm">
-                                                <span class="text-zinc-500">Hole ${h}</span>
-                                                <span class="text-zinc-600">No scores</span>
+                                            rows.push(`<div class="flex items-center justify-between bg-[var(--bg)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-sm">
+                                                <span class="text-[var(--ink-faint)]">Hole ${h}</span>
+                                                <span class="text-[var(--ink-faint)]">No scores</span>
                                             </div>`);
                                             continue;
                                         }
@@ -3300,9 +3300,9 @@
                                         });
                                         
                                         if (scoresOnHole.length === 0 || best === Infinity) {
-                                            rows.push(`<div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm">
-                                                <span class="text-zinc-500">Hole ${h} · Par ${getPar(h)}</span>
-                                                <span class="text-zinc-600">No scores</span>
+                                            rows.push(`<div class="flex items-center justify-between bg-[var(--bg)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-sm">
+                                                <span class="text-[var(--ink-faint)]">Hole ${h} · Par ${getPar(h)}</span>
+                                                <span class="text-[var(--ink-faint)]">No scores</span>
                                             </div>`);
                                             continue;
                                         }
@@ -3310,15 +3310,15 @@
                                         const winners = scoresOnHole.filter(s => s.score === best);
                                         if (winners.length === 1) {
                                             skinsByPlayer[winners[0].id]++;
-                                            rows.push(`<div class="flex items-center justify-between bg-zinc-950 border border-emerald-800/50 rounded-xl px-4 py-2.5 text-sm">
+                                            rows.push(`<div class="flex items-center justify-between bg-[var(--bg)] border border-emerald-800/50 rounded-xl px-4 py-2.5 text-sm">
                                                 <span>Hole ${h} · Par ${getPar(h)}</span>
-                                                <span class="text-emerald-400 font-semibold">${winners[0].name} · ${best} <span class="text-xs text-emerald-500/80">(+1 skin)</span></span>
+                                                <span class="text-[var(--accent-emerald)] font-semibold">${winners[0].name} · ${best} <span class="text-xs text-[var(--accent-emerald)]">(+1 skin)</span></span>
                                             </div>`);
                                         } else {
                                             const names = winners.map(w => w.name).join(', ');
-                                            rows.push(`<div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm">
-                                                <span class="text-zinc-400">Hole ${h} · Par ${getPar(h)}</span>
-                                                <span class="text-zinc-500">Tie at ${best} (${names}) — no skin</span>
+                                            rows.push(`<div class="flex items-center justify-between bg-[var(--bg)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-sm">
+                                                <span class="text-[var(--ink-dim)]">Hole ${h} · Par ${getPar(h)}</span>
+                                                <span class="text-[var(--ink-faint)]">Tie at ${best} (${names}) — no skin</span>
                                             </div>`);
                                         }
                                     }
@@ -3330,17 +3330,17 @@
                                         .sort((a,b) => b.skins - a.skins);
                                     
                                     const summary = `
-                                        <div class="mt-4 pt-4 border-t border-zinc-700">
-                                            <div class="text-xs text-zinc-400 mb-2 uppercase tracking-wide">Skins Leaderboard</div>
+                                        <div class="mt-4 pt-4 border-t border-[var(--border-strong)]">
+                                            <div class="text-xs text-[var(--ink-dim)] mb-2 uppercase tracking-wide">Skins Leaderboard</div>
                                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                 ${leaderboard.map(l => `
-                                                    <div class="bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-3 flex items-center justify-between">
+                                                    <div class="bg-[var(--bg)] border border-[var(--border-strong)] rounded-xl px-4 py-3 flex items-center justify-between">
                                                         <span class="font-semibold">${l.name}</span>
-                                                        <span class="font-display text-2xl ${l.skins > 0 ? 'text-emerald-400' : 'text-zinc-500'}">${l.skins}</span>
+                                                        <span class="font-display text-2xl ${l.skins > 0 ? 'text-[var(--accent-emerald)]' : 'text-[var(--ink-faint)]'}">${l.skins}</span>
                                                     </div>
                                                 `).join('')}
                                             </div>
-                                            <p class="text-[10px] text-zinc-500 mt-2">${totalSkins} total skin${totalSkins === 1 ? '' : 's'} awarded across 18 holes</p>
+                                            <p class="text-[10px] text-[var(--ink-faint)] mt-2">${totalSkins} total skin${totalSkins === 1 ? '' : 's'} awarded across 18 holes</p>
                                         </div>
                                     `;
                                     
@@ -3350,8 +3350,8 @@
                         </div>
 
                         <!-- Summary stats -->
-                        <div class="mt-8 text-xs text-center text-zinc-400">
-                            Total money moved this round: <span class="font-mono text-red-400">$${totalPot}</span> • 
+                        <div class="mt-8 text-xs text-center text-[var(--ink-dim)]">
+                            Total money moved this round: <span class="font-mono text-[var(--accent-red)]">$${totalPot}</span> • 
                             ${state.players.length} players • Flip format for first 15 holes
                         </div>
                     </div>
@@ -3700,30 +3700,30 @@
             modal.className = `fixed inset-0 bg-black/90 z-[200] flex items-center justify-center p-4`;
             modal.innerHTML = `
                 <div onclick="event.target.remove()" class="absolute inset-0"></div>
-                <div onclick="event.target.closest('.rules-modal').classList.contains('rules-modal') && event.stopImmediatePropagation()" class="rules-modal relative bg-zinc-900 border border-zinc-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-auto p-8 text-sm">
+                <div onclick="event.target.closest('.rules-modal').classList.contains('rules-modal') && event.stopImmediatePropagation()" class="rules-modal relative bg-[var(--surface)] border border-[var(--border-strong)] rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-auto p-8 text-sm">
                     <div class="flex justify-between items-start mb-6">
                         <div>
                             <div class="font-display text-4xl tracking-tighter">FLIP RULES</div>
-                            <div class="text-red-400">BadDadz Golf • Est. 2019</div>
+                            <div class="text-[var(--accent-red)]">BadDadz Golf • Est. 2019</div>
                             <div class="tagline mt-1">Weekends are for Flip</div>
                         </div>
-                        <button onclick="this.closest('.fixed').remove()" class="text-3xl leading-none text-zinc-400 hover:text-white">&times;</button>
+                        <button onclick="this.closest('.fixed').remove()" class="text-3xl leading-none text-[var(--ink-dim)] hover:text-[var(--ink)]">&times;</button>
                     </div>
                     
                     <div class="prose prose-invert text-sm space-y-6">
                         <div>
-                            <h4 class="font-semibold text-red-400">1. The Flip (Holes 1–15)</h4>
-                            <ul class="list-disc pl-5 space-y-1 text-zinc-300">
+                            <h4 class="font-semibold text-[var(--accent-red)]">1. The Flip (Holes 1–15)</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-[var(--ink)]">
                                 <li>Each player flips a two-sided coin (Red or Blue).</li>
-                                <li>Players landing on <span class="font-semibold text-red-400">Red</span> form one team; <span class="font-semibold text-blue-400">Blue</span> form the other.</li>
+                                <li>Players landing on <span class="font-semibold text-[var(--accent-red)]">Red</span> form one team; <span class="font-semibold text-[var(--accent-blue)]">Blue</span> form the other.</li>
                                 <li><strong>All same color:</strong> Bet doubles and players <strong>must reflip</strong>. If all same again, double again and reflip. Continue until at least one player has a different color. No individual best-ball option.</li>
                                 <li><strong>One player alone on a color:</strong> Bet doubles. That player chooses: (1) Play solo vs the field, or (2) Double the bet again and pick any partner (making it 2 vs rest).</li>
                             </ul>
                         </div>
                         
                         <div>
-                            <h4 class="font-semibold text-red-400">2. Scoring &amp; Payouts</h4>
-                            <ul class="list-disc pl-5 space-y-1 text-zinc-300">
+                            <h4 class="font-semibold text-[var(--accent-red)]">2. Scoring &amp; Payouts</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-[var(--ink)]">
                                 <li>Teams compete using <strong>best ball</strong> (lowest score on each side wins the hole for the team).</li>
                                 <li>Each loser pays the unit bet. Total pot is split equally among winners so both sides risk the same total money.</li>
                                 <li>Example (1 vs 3 at $5): loser side pays $15 total; winner receives $15.</li>
@@ -3736,8 +3736,8 @@
                         </div>
                         
                         <div>
-                            <h4 class="font-semibold text-red-400">3. Wolf Holes (16–18)</h4>
-                            <ul class="list-disc pl-5 space-y-1 text-zinc-300">
+                            <h4 class="font-semibold text-[var(--accent-red)]">3. Wolf Holes (16–18)</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-[var(--ink)]">
                                 <li>Before each of holes 16, 17, and 18, the player <strong>down the most</strong> becomes the <strong>Wolf</strong>.</li>
                                 <li>Wolf sets the <strong>wager per player</strong> for that hole.</li>
                                 <li><strong>Max wager</strong> = half of the Wolf’s current deficit.</li>
@@ -3749,13 +3749,13 @@
                         </div>
                         
                         <div>
-                            <h4 class="font-semibold text-red-400">4. End of Round</h4>
-                            <p class="text-zinc-300">After hole 18, players settle their final net winnings/losses via Venmo using the suggested minimal payments from the app.</p>
+                            <h4 class="font-semibold text-[var(--accent-red)]">4. End of Round</h4>
+                            <p class="text-[var(--ink)]">After hole 18, players settle their final net winnings/losses via Venmo using the suggested minimal payments from the app.</p>
                         </div>
                     </div>
                     
                     <div class="mt-8 text-center">
-                        <button onclick="this.closest('.fixed').remove()" class="px-8 py-2.5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-sm">CLOSE</button>
+                        <button onclick="this.closest('.fixed').remove()" class="px-8 py-2.5 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] rounded-2xl text-sm">CLOSE</button>
                     </div>
                 </div>
             `;
