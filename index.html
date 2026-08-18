@@ -162,8 +162,10 @@
         const ADMIN_TOKEN = '52c048ee6a67ebe79ae0b283dbb99285f9796591a376e1bb';
         let authMode = localStorage.getItem('flip_auth_mode') || null; // 'editor' | 'admin' | 'viewer' | null
 
-        // Admin can do everything an editor can, plus see delete buttons on saved games.
-        function isEditor() { return authMode === 'editor' || authMode === 'admin'; }
+        // Admin is NOT an editor -- it's a separate, narrower role whose only job is
+        // reviewing and deleting saved rounds (see renderApp()'s admin lockout below).
+        // It used to be a superset of editor; that's deliberately no longer true.
+        function isEditor() { return authMode === 'editor'; }
         function isAdmin() { return authMode === 'admin'; }
         function isViewer() { return authMode === 'viewer'; }
 
@@ -174,7 +176,7 @@
                 authMode = 'admin';
                 localStorage.setItem('flip_auth_mode', 'admin');
                 localStorage.setItem('flip_admin_token', ADMIN_TOKEN);
-                renderApp();
+                openSavedGames(); // admin's only screen -- see renderApp()
                 return true;
             }
             if (u === EDITOR_USER.toUpperCase() && p === EDITOR_PASS.toUpperCase()) {
@@ -998,6 +1000,15 @@
 
             if (!authMode) {
                 app.innerHTML = renderLogin();
+                return;
+            }
+
+            // Admin's only screen, full stop -- deliberately ignores every other state flag
+            // (setupComplete, showEditPicker, etc.) so admin can never reach scorekeeping UI,
+            // even if a round happens to be in progress in this browser's localStorage. No
+            // renderEditBar() either -- "Edit hole"/"Scorecard" aren't admin actions.
+            if (isAdmin()) {
+                app.innerHTML = renderSavedGames();
                 return;
             }
 
@@ -3482,7 +3493,15 @@
                         <div class="font-display text-xl text-white">Past rounds</div>
                         <div class="text-[10px] text-zinc-500">Saved rounds from this group</div>
                     </div>
-                    <button onclick="closeSavedGames()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
+                    ${isAdmin() ? `
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full border border-zinc-700 text-[10px] text-zinc-500 uppercase tracking-wide">Admin</span>
+                        <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+                            <i class="fa-solid ${getTheme() === 'dark' ? 'fa-sun' : 'fa-moon'}"></i>
+                        </button>
+                        <button onclick="signOut()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Sign out</button>
+                    </div>` : `
+                    <button onclick="closeSavedGames()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>`}
                 </div>
                 <div class="max-w-lg mx-auto p-4 space-y-3">
                     ${list === null
@@ -3790,8 +3809,15 @@
             initTailwind();
             loadState();
             setupKeyboard();
-            renderApp();
-            
+            if (isAdmin()) {
+                // A returning admin (page reload, not a fresh login) still needs the list
+                // fetched -- only tryLogin()/openSavedGames() do that, plain renderApp()
+                // alone would leave them stuck on "Loading..." forever.
+                openSavedGames();
+            } else {
+                renderApp();
+            }
+
             // Easter egg / tip
             console.log('%c[FLIP] BadDadz • Weekends are for Flip', 'color:#166534; font-weight:bold');
         // Temporary test - remove later

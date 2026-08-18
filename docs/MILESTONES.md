@@ -419,3 +419,42 @@ fixing).
 - Toggled back to dark mode and compared against earlier screenshots — pixel-identical, zero
   regression
 - No console errors
+
+---
+
+## Post-launch — admin is a locked-down "delete only" role
+**Status:** ✅ Done — 2026-08-18
+
+Brian clarified admin's scope: signing in as admin should go straight to Past Rounds, and
+deleting saved rounds should be the *only* thing admin can do — not a superset of editor
+(which is how it was built in Milestone 5/6).
+
+**What changed**
+- `isEditor()` reverted to `authMode === 'editor'` only — admin no longer inherits
+  scorekeeper UI access.
+- `renderApp()`: added an unconditional early return for `isAdmin()` that always renders
+  `renderSavedGames()` (no `renderEditBar()`), ignoring every other state flag
+  (`setupComplete`, `showEditPicker`, `showScorecard`, etc.) — admin can't reach
+  scorekeeping UI even if a round happens to be in progress in that browser's `localStorage`.
+- `tryLogin()`: admin branch now calls `openSavedGames()` (fetches + renders the list)
+  instead of a bare `renderApp()`.
+- `initApp()`: a returning admin (page reload, not a fresh login) now also calls
+  `openSavedGames()` instead of `renderApp()` — otherwise they'd land on the list-with-loading
+  state forever, since only `tryLogin()`/`openSavedGames()` ever trigger the fetch.
+- `renderSavedGames()`: header is now role-aware — admin gets a role badge, theme toggle, and
+  "Sign out" (no "Back", since there's nowhere for admin to go back *to*); editors visiting via
+  the setup screen's "Past rounds" button keep the original "Back" button, unchanged.
+
+**Tested in a real browser:**
+- Fresh admin login → lands directly on Past Rounds with the list loading then populated, no
+  intermediate setup/login screen
+- Reload while signed in as admin → list still loads correctly (this is the bug the
+  `initApp()` fix specifically prevents)
+- Forced `state.setupComplete = true` / `showEditPicker = true` / `showScorecard = true` via
+  console (simulating leftover round data from a prior editor session on the same device) →
+  admin still only ever sees Past Rounds in all three cases
+- Delete still works end-to-end (confirmed round removed from the list)
+- Sign out returns to login
+- Editor login (fresh state) confirmed completely unaffected — normal setup screen,
+  "Scorekeeper" badge, full scorekeeping access
+- No console errors
