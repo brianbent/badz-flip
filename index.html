@@ -3487,29 +3487,29 @@
 
             const list = state.savedGamesList;
             return `
-            <div class="min-h-screen bg-zinc-950 pb-28">
-                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+            <div class="min-h-screen bg-[var(--bg)] pb-28">
+                <div class="sticky top-0 z-50 bg-[var(--bg)]/95 border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
                     <div>
-                        <div class="font-display text-xl text-white">Past rounds</div>
-                        <div class="text-[10px] text-zinc-500">Saved rounds from this group</div>
+                        <div class="font-display text-xl text-[var(--ink)]">Past rounds</div>
+                        <div class="text-[10px] text-[var(--ink-faint)]">Saved rounds from this group</div>
                     </div>
                     ${isAdmin() ? `
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-full border border-zinc-700 text-[10px] text-zinc-500 uppercase tracking-wide">Admin</span>
+                        <span class="px-2 py-0.5 rounded-full border border-[var(--border-strong)] text-[10px] text-[var(--ink-faint)] uppercase tracking-wide">Admin</span>
                         <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
                             <i class="fa-solid ${getTheme() === 'dark' ? 'fa-sun' : 'fa-moon'}"></i>
                         </button>
-                        <button onclick="signOut()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Sign out</button>
+                        <button onclick="signOut()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Sign out</button>
                     </div>` : `
-                    <button onclick="closeSavedGames()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>`}
+                    <button onclick="closeSavedGames()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Back</button>`}
                 </div>
                 <div class="max-w-lg mx-auto p-4 space-y-3">
                     ${list === null
-                        ? `<div class="text-sm text-zinc-500 py-8 text-center">Loading…</div>`
+                        ? `<div class="text-sm text-[var(--ink-faint)] py-8 text-center">Loading…</div>`
                         : state.savedGamesError
-                        ? `<div class="text-sm text-red-400 py-8 text-center">${state.savedGamesError}</div>`
+                        ? `<div class="text-sm text-[var(--accent-red)] py-8 text-center">${state.savedGamesError}</div>`
                         : list.length === 0
-                        ? `<div class="text-sm text-zinc-500 py-8 text-center">No saved rounds yet. Finish a round to see it here.</div>`
+                        ? `<div class="text-sm text-[var(--ink-faint)] py-8 text-center">No saved rounds yet. Finish a round to see it here.</div>`
                         : list.map(g => {
                             const dateStr = new Date(g.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
                             const courseLabel = (COURSES[g.course] || COURSES.dye).name.split('(')[0].trim();
@@ -3518,17 +3518,17 @@
                                 .map(p => (p.name || '?').split(' ')[0] + ' ' + ((p.total || 0) > 0 ? '+' : '') + '$' + (p.total || 0))
                                 .join(' · ');
                             return `
-                            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                            <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
                                 <button type="button" onclick="openSavedGameDetail('${g.id}')" class="w-full text-left">
                                     <div class="flex items-center justify-between gap-2">
-                                        <div class="font-semibold text-white truncate">${g.displayName}</div>
-                                        <div class="text-[11px] text-zinc-500 shrink-0">${dateStr}</div>
+                                        <div class="font-semibold text-[var(--ink)] truncate">${g.displayName}</div>
+                                        <div class="text-[11px] text-[var(--ink-faint)] shrink-0">${dateStr}</div>
                                     </div>
-                                    <div class="text-[11px] text-zinc-500 mt-1">${courseLabel} · ${g.totalHoles} holes</div>
-                                    <div class="text-[11px] text-zinc-400 mt-1">${standings}</div>
+                                    <div class="text-[11px] text-[var(--ink-faint)] mt-1">${courseLabel} · ${g.totalHoles} holes</div>
+                                    <div class="text-[11px] text-[var(--ink-dim)] mt-1">${standings}</div>
                                 </button>
                                 ${isAdmin() ? `
-                                <button type="button" onclick="deleteSavedGame('${g.id}')" class="mt-3 text-xs text-red-400 hover:text-red-300">
+                                <button type="button" onclick="deleteSavedGame('${g.id}')" class="mt-3 text-xs text-[var(--accent-red)] hover:opacity-70">
                                     <i class="fa-solid fa-trash"></i> Delete
                                 </button>` : ''}
                             </div>`;
@@ -3542,15 +3542,15 @@
             const d = state.savedGameDetail;
             if (d.loading) {
                 return `
-                <div class="min-h-screen bg-zinc-950 flex items-center justify-center">
-                    <div class="text-sm text-zinc-500">Loading…</div>
+                <div class="min-h-screen bg-[var(--bg)] flex items-center justify-center">
+                    <div class="text-sm text-[var(--ink-faint)]">Loading…</div>
                 </div>`;
             }
             if (d.error || !d.data) {
                 return `
-                <div class="min-h-screen bg-zinc-950 p-4">
-                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
-                    <div class="text-sm text-red-400 mt-8 text-center">Could not load this round.</div>
+                <div class="min-h-screen bg-[var(--bg)] p-4">
+                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Back</button>
+                    <div class="text-sm text-[var(--accent-red)] mt-8 text-center">Could not load this round.</div>
                 </div>`;
             }
 
@@ -3560,26 +3560,26 @@
             const dateStr = new Date(g.savedAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 
             return `
-            <div class="min-h-screen bg-zinc-950 pb-28">
-                <div class="sticky top-0 z-50 bg-zinc-950/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+            <div class="min-h-screen bg-[var(--bg)] pb-28">
+                <div class="sticky top-0 z-50 bg-[var(--bg)]/95 border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
                     <div>
-                        <div class="font-display text-xl text-white">${g.displayName}</div>
-                        <div class="text-[10px] text-zinc-500">${courseLabel} · ${dateStr}</div>
+                        <div class="font-display text-xl text-[var(--ink)]">${g.displayName}</div>
+                        <div class="text-[10px] text-[var(--ink-faint)]">${courseLabel} · ${dateStr}</div>
                     </div>
-                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-sm text-zinc-200">Back</button>
+                    <button onclick="closeSavedGameDetail()" class="px-4 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] text-sm text-[var(--ink)]">Back</button>
                 </div>
                 <div class="max-w-lg mx-auto p-4 space-y-6">
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold mb-2">Final standings</div>
-                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-red)] font-semibold mb-2">Final standings</div>
+                        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
                             ${players.map((p, idx) => {
                                 const t = p.total || 0;
-                                const cls = t > 0 ? 'money-positive' : (t < 0 ? 'money-negative' : 'text-zinc-400');
+                                const cls = t > 0 ? 'money-positive' : (t < 0 ? 'money-negative' : 'text-[var(--ink-dim)]');
                                 const sign = t > 0 ? '+' : '';
                                 return `
-                                <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 last:border-0">
+                                <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] last:border-0">
                                     <div class="flex items-center gap-3">
-                                        <div class="text-xs text-zinc-500 w-5">${idx + 1}</div>
+                                        <div class="text-xs text-[var(--ink-faint)] w-5">${idx + 1}</div>
                                         <div class="font-semibold">${p.name}</div>
                                     </div>
                                     <div class="font-display text-xl ${cls}">${sign}$${t}</div>
@@ -3589,17 +3589,17 @@
                     </div>
                     ${g.settlements && g.settlements.length ? `
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-red-400 font-semibold mb-2">Settlement</div>
+                        <div class="text-xs uppercase tracking-wide text-[var(--accent-red)] font-semibold mb-2">Settlement</div>
                         <div class="space-y-2">
                             ${g.settlements.map(pay => `
-                                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between">
-                                    <div><span class="font-semibold">${pay.from}</span><span class="text-zinc-400 mx-2">&rarr;</span><span class="font-semibold">${pay.to}</span></div>
-                                    <div class="font-display text-lg text-red-400">$${pay.amount}</div>
+                                <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-3 flex items-center justify-between">
+                                    <div><span class="font-semibold">${pay.from}</span><span class="text-[var(--ink-dim)] mx-2">&rarr;</span><span class="font-semibold">${pay.to}</span></div>
+                                    <div class="font-display text-lg text-[var(--accent-red)]">$${pay.amount}</div>
                                 </div>`).join('')}
                         </div>
-                    </div>` : `<div class="text-sm text-zinc-500 text-center py-2">All square — no payments needed.</div>`}
+                    </div>` : `<div class="text-sm text-[var(--ink-faint)] text-center py-2">All square — no payments needed.</div>`}
                     ${isAdmin() ? `
-                    <button type="button" onclick="deleteSavedGame('${g.id}')" class="w-full py-3 rounded-2xl border border-red-800 text-red-400 text-sm font-semibold">
+                    <button type="button" onclick="deleteSavedGame('${g.id}')" class="w-full py-3 rounded-2xl border border-red-800 text-[var(--accent-red)] text-sm font-semibold">
                         <i class="fa-solid fa-trash"></i> Delete this round
                     </button>` : ''}
                 </div>

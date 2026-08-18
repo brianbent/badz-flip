@@ -458,3 +458,29 @@ deleting saved rounds should be the *only* thing admin can do — not a superset
 - Editor login (fresh state) confirmed completely unaffected — normal setup screen,
   "Scorekeeper" badge, full scorekeeping access
 - No console errors
+
+---
+
+## Post-launch — theme the Past Rounds screens (now admin's only UI)
+**Status:** ✅ Done — 2026-08-18
+
+Brian reported the theme toggle appeared on the Past Rounds screen (admin's header) but
+didn't visibly do anything, and the page stayed dark regardless of the light choice made at
+login. Root cause: `renderSavedGames()`/`renderSavedGameDetail()` were on the original
+toggle work's deliberately-deferred list (100% hardcoded `bg-zinc-950`/`text-white`/etc.) —
+that was a reasonable call when Past Rounds was just one editor-accessible screen among many,
+but became a real bug the moment admin got locked down to *only* this screen (previous
+change) with a toggle button now sitting right there implying it should work.
+
+**Fix:** converted both functions to the same token system as the other themed screens
+(`bg-[var(--bg)]`, `text-[var(--ink)]`, `text-[var(--accent-red)]`, etc.) — no "dark wash"
+sub-cards to worry about here (unlike the flip/wolf sections), so this was a clean,
+straightforward conversion. Also fixed a related loose end: the delete button's hover state
+used a hardcoded light red (`hover:text-red-300`) that would've been invisible on light
+backgrounds — changed to `hover:opacity-70`, which works against any base color.
+
+**Tested in a real browser**, replicating Brian's exact repro: selected light mode on the
+login screen, then logged in as admin — Past Rounds now correctly loads in light mode
+immediately (not dark). Clicked the toggle → switches to dark correctly. Opened a round's
+detail view in both themes → both readable and correct. Deleted a round successfully in
+light mode. No console errors.
