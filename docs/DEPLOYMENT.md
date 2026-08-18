@@ -45,7 +45,7 @@ that was a deliberate choice made with Brian, not a default.
 
 1. Test locally first — see [`MILESTONES.md`](./MILESTONES.md) for the general pattern:
    ```
-   npx netlify dev
+   npm run dev
    ```
    Confirm the app and any changed functions work at `http://localhost:8888/`.
 2. Commit and push to GitHub as usual (`git add`, `git commit`, `git push`) — this updates

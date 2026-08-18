@@ -277,3 +277,21 @@ tool's direct text-return path blocks base64 payloads) rather than a screenshot 
 
 **Note:** `og:url`/`og:image` are hardcoded to `https://badz-flip-dev.netlify.app/` — if the
 site ever moves to a different domain, these need updating too, not just the DNS/redeploy.
+
+---
+
+## Post-launch — silence the `util._extend` deprecation warning
+**Status:** ✅ Done — 2026-08-18
+
+Brian saw `DeprecationWarning: The 'util._extend' API is deprecated` on every local startup.
+Traced it with `NODE_OPTIONS=--trace-deprecation` (the warning itself suggested this) —
+the stack trace pointed to `http-proxy@1.18.1`, a transitive dependency of `netlify-cli`
+(used internally for its local dev proxy), not our own code. `http-proxy`'s published
+version hasn't changed in years, so there's no newer version to pull in that fixes it —
+this can't be "fixed" upstream from here, only silenced locally.
+
+**What changed:** added an `npm run dev` script (`package.json`) that sets
+`NODE_OPTIONS=--no-deprecation` before running `netlify dev`. Purely cosmetic — verified
+the app and all 5 functions still work identically with it set. `README.md` and
+`DEPLOYMENT.md` updated to use `npm run dev` as the documented local-dev command going
+forward (`npx netlify dev` still works too, just noisier).

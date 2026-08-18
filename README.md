@@ -23,7 +23,7 @@ Saved rounds live under **Past rounds** (button on the setup screen).
 
 ```
 npm install
-npx netlify dev
+npm run dev
 ```
 
 Opens at `http://localhost:8888/`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the

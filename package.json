@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "description": "BadDadz Flip - golf betting/scoring app, static HTML + Netlify Functions",
+  "scripts": {
+    "dev": "NODE_OPTIONS=--no-deprecation netlify dev"
+  },
   "devDependencies": {
     "netlify-cli": "^27.1.2"
   },
