@@ -106,7 +106,27 @@ shows — no new concepts. `settlements` will be precomputed client-side via the
 ---
 
 ## Milestone 4 — `delete-game` with server-side admin check
-**Status:** ⏳ Not started
+**Status:** ✅ Done — 2026-08-18
+
+**What changed**
+- `.env` (local, gitignored) — generated a random `ADMIN_TOKEN` value with
+  `node -e "crypto.randomBytes(24).toString('hex')"`
+- `netlify/functions/delete-game.mjs` — `DELETE` with `{ id }` in the body and an
+  `x-admin-token` header; compares the header against `process.env.ADMIN_TOKEN`. Missing/wrong
+  token → `401`, blob untouched. Missing `ADMIN_TOKEN` env var entirely → `500` (fails closed,
+  never fails open to "anyone can delete"). Correct token → `store.delete(id)`, `200`.
+
+This is the one function where the server (not just the UI) enforces permission — a non-admin
+calling this endpoint directly can't delete a game just because the delete button is hidden
+from them client-side. It's not full per-user auth (no way to know *which* human it is), just
+proof the request came through the admin login flow (Milestone 5 wires that up client-side).
+
+**Tested**
+- No `x-admin-token` header → `401`, game still in `list-games`/`get-game`
+- Wrong token value → `401`, game still there
+- Missing `id` in body (with correct token) → `400`
+- Correct token → `200 {"success":true}`, then confirmed `404` from `get-game` and gone from
+  `list-games`
 
 ---
 
