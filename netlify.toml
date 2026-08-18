@@ -1,6 +1,6 @@
 # Netlify site config.
 # publish = "." means the site is served straight from the repo root (no build step -
-# flip_baddadz_simple.html and friends are plain static files).
+# index.html and friends are plain static files).
 # functions points Netlify at our backend code (Milestone 1+): small Node.js files,
 # one per API endpoint, that Netlify runs on-demand as "serverless functions".
 [build]

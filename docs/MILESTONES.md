@@ -5,6 +5,9 @@ is the running record of what actually happened at each step: what changed,
 how it was tested, and what's next. A visual version of this same log is kept
 in sync as a published Artifact (link posted in chat after each update).
 
+For the step-by-step commands to actually ship a change (which Netlify account/site,
+env vars, the visitor-access gotcha, rollback), see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+
 ---
 
 ## Milestone 0 — Git + local tooling bootstrap
@@ -238,3 +241,17 @@ public himself from the Netlify dashboard; confirmed working immediately after (
 - All test records cleaned up from the production `games` Blobs store afterward
 
 **Live URL:** https://badz-flip-dev.netlify.app/flip_baddadz_simple.html
+
+---
+
+## Post-launch — serve the app at the bare root URL
+**Status:** ✅ Done — 2026-08-18
+
+Brian wanted to open the app without typing `/flip_baddadz_simple.html`. Renamed the file to
+`index.html` (`git mv`) — Netlify's static server serves that at `/` automatically, no
+redirect rule needed.
+
+**Tested locally:** `/` → `200`, correct `<title>` in the response; old
+`/flip_baddadz_simple.html` path → `404` (expected, file no longer exists there).
+
+**Live URL is now:** https://badz-flip-dev.netlify.app/
